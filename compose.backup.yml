@@ -1,0 +1,36 @@
+services:
+  init:
+    image: ghcr.io/borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b
+    entrypoint: [borgmatic, repo-create, --encryption, repokey-blake2]
+    volumes:
+      - ./config/${BACKUP_HOST:?}:/etc/borgmatic.d:ro
+      - ./ssh:/root/.ssh:ro
+      - borg-config:/root/.config/borg
+      - borg-cache:/root/.cache/borg
+    environment:
+      - BORG_PASSPHRASE=${BORG_PASSPHRASE:?}
+
+  borgmatic:
+    image: ghcr.io/borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b
+    volumes:
+      - ./config/${BACKUP_HOST:?}:/etc/borgmatic.d:ro
+      - ./ssh:/root/.ssh:ro
+      - /srv:/srv:ro
+      - /var/lib/docker/volumes:/volumes:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/node_exporter:/textfile
+      - borg-config:/root/.config/borg
+      - borg-cache:/root/.cache/borg
+      - borgmatic-state:/root/.local/state/borgmatic
+      - staging:/staging
+    environment:
+      - BORG_PASSPHRASE=${BORG_PASSPHRASE:?}
+      - DOCKERCLI=true
+      - TZ=${TZ:-America/Toronto}
+    restart: always
+
+volumes:
+  borg-config:
+  borg-cache:
+  borgmatic-state:
+  staging:

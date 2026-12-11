@@ -6,9 +6,16 @@ TarArchive
    :alt: Test
 
 Backups of the taradix hosts, with `borgmatic <https://torsion.org/borgmatic/>`_.
+The hosts only need Docker.
 
-Each host runs one borgmatic. Every night at 01:00 it backs up the stacks in
-``config/<host>/``, one file per stack, to the other hosts:
+Each host runs up to two services:
+
+- ``borg-server`` receives the other hosts' backups, on port 2222, into the
+  ``repos`` volume. Every host runs it.
+- ``borgmatic`` backs up the stacks in ``config/<host>/``, one file per stack,
+  every night at 01:00. Its ``init`` service creates the repositories on each
+  deploy, and skips the ones that already exist. Only hosts with stacks to back
+  up run these, by adding ``compose.backup.yml`` to ``COMPOSE_FILE``.
 
 =========  ===========  ============
 Host       Local copy   Offsite copy
@@ -18,8 +25,10 @@ nibbler    bender       mx
 =========  ===========  ============
 
 Borg encrypts on the source host, so the targets only hold ciphertext. Each
-source host has an append-only key on each target, so it can add archives but
-can't delete history.
+source host's key, in the target's ``config/<host>/authorized_keys``, can only
+run ``borg serve --append-only`` on its own repository. So a source can add
+archives but can't delete history, open a shell, or reach another host's
+repository.
 
 What a stack's file backs up
 ----------------------------
@@ -35,43 +44,44 @@ What a stack's file backs up
   ``/var/lib/node_exporter/tararchive-<stack>.prom``, for node-exporter's
   textfile collector.
 
-Setting up a target
--------------------
+Setting up a host
+-----------------
 
-On each target host, as root, for each source host:
+On the host, in ``/srv/tararchive``:
 
 .. code-block:: sh
 
-   apt install borgbackup
-   useradd --system --create-home --shell /bin/sh borg
-   install -d -o borg -g borg -m 700 /srv/borg/<source> ~borg/.ssh
+   cp .env.example .env    # set BACKUP_HOST; mx also drops COMPOSE_FILE
 
-Then add one line per source host to ``~borg/.ssh/authorized_keys``, with the
-public key from that host's ``ssh/id_ed25519.pub``:
+On a host that backs up its stacks, also set ``BORG_PASSPHRASE``, then create
+its key and trust its targets once their ``borg-server`` runs:
+
+.. code-block:: sh
+
+   mkdir -m 700 ssh
+   ssh-keygen -t ed25519 -N '' -C tararchive-<host> -f ssh/id_ed25519
+   ssh-keyscan -p 2222 <each target> > ssh/known_hosts
+
+Then add the key to each target's ``config/<target>/authorized_keys``:
 
 .. code-block::
 
-   restrict,command="borg serve --append-only --restrict-to-path /srv/borg/<source>" ssh-ed25519 AAAA... tararchive-<source>
+   restrict,command="borg serve --append-only --restrict-to-path /repos/<host>" ssh-ed25519 AAAA... tararchive-<host>
 
-Setting up a source
--------------------
+Deploying
+---------
 
-On the source host, in ``/srv/tararchive``:
+A push to main deploys to mx, nibbler and bender in that order, so the
+targets are up before bender's ``init`` runs. Each host has a GitHub
+environment of the same name with the ``SSH_HOST``, ``SSH_USER``,
+``SSH_PRIVATE_KEY`` and ``SSH_PORT`` secrets, and a deploy key for
+``/usr/local/bin/deploy /srv/tararchive``.
 
-.. code-block:: sh
-
-   cp .env.example .env                       # set BACKUP_HOST and BORG_PASSPHRASE
-   mkdir -m 700 ssh
-   ssh-keygen -t ed25519 -N '' -C tararchive-<host> -f ssh/id_ed25519
-   ssh-keyscan <each target> > ssh/known_hosts
-   make deploy
-
-Create the repositories once, then export their keys and keep them offline
-with the passphrase:
+After the first deploy, export the repository keys and keep them offline with
+the passphrase:
 
 .. code-block:: sh
 
-   docker compose exec borgmatic borgmatic repo-create --encryption repokey-blake2
    docker compose exec borgmatic sh -c 'for r in <each repository path>; do borg key export "$r"; done'
 
 Running and checking
@@ -85,13 +95,14 @@ Running and checking
 Pruning
 -------
 
-With append-only keys, ``prune`` only marks old archives as deleted. Once a
-month, on each target, check the archive list, then free the space:
+With append-only keys, ``prune`` and ``delete`` only mark archives as deleted;
+the data stays, and borg can roll the change back. Once a month, on each
+target, check the archive list, then free the space:
 
 .. code-block:: sh
 
-   sudo -u borg borg list /srv/borg/<source>
-   sudo -u borg borg compact /srv/borg/<source>
+   docker compose exec borg-server borg list /repos/<source>      # asks for the source's passphrase
+   docker compose exec borg-server borg compact /repos/<source>
 
 Restoring a stack
 -----------------
@@ -112,6 +123,9 @@ project's volumes, then load the dumps:
 
    docker exec -i restore-taramail-mysql-1 sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot' \
        < /tmp/restore/staging/taramail/mysql.sql
+
+If the source host is gone, set up a new one with the same ``BACKUP_HOST`` and
+``BORG_PASSPHRASE``, then restore from there.
 
 Adding a stack
 --------------

@@ -8,9 +8,9 @@ source_directories:
 source_directories_must_exist: true
 
 repositories:
-  - path: ssh://borg@192.168.86.20/srv/borg/bender
+  - path: ssh://root@192.168.86.20:2222/repos/bender
     label: nibbler
-  - path: ssh://borg@mx.taram.ca/srv/borg/bender
+  - path: ssh://root@mx.taram.ca:2222/repos/bender
     label: mx
 
 archive_name_format: taramail-{now}

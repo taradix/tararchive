@@ -1,12 +1,13 @@
 ENV := .env
-BORGMATIC_IMAGE := $(shell sed -n 's/^ *image: *//p' compose.yml)
+BORGMATIC_IMAGE := $(shell sed -n "s/^ *image: *//p" compose.yml)
 
 -include $(ENV)
 
 .PHONY: check
 check:
 	@echo "==> Validating compose file..."
-	@BACKUP_HOST=bender BORG_PASSPHRASE=check docker compose config --quiet
+	@COMPOSE_FILE=compose.yml:compose.backup.yml BACKUP_HOST=bender BORG_PASSPHRASE=check docker compose config --quiet
+	@COMPOSE_FILE=compose.yml BACKUP_HOST=mx docker compose config --quiet
 	@echo "==> Validating borgmatic configs..."
 	@docker run --rm -v $(CURDIR)/config:/config:ro --entrypoint borgmatic $(BORGMATIC_IMAGE) \
 		config validate $(addprefix -c /,$(wildcard config/*/*.yaml))
