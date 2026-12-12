@@ -11,6 +11,8 @@ check:
 test:
 	@echo "==> Testing borg-server..."
 	@tests/borg-server.sh
+	@echo "==> Testing the secrets scripts..."
+	@tests/secrets.sh
 
 # renovate: datasource=github-releases depName=taradix/taramatic
 TARAMATIC_VERSION := v0.0.17

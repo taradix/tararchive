@@ -72,3 +72,26 @@ target, check each archive list, then free the space:
 
    docker compose exec borg-server borg list /repos/<project>      # asks for the project's passphrase
    docker compose exec borg-server borg compact /repos/<project>
+
+Host secrets
+------------
+
+The borg archives can't be read without each project's ``.env``, so keep a
+copy of each host's secrets offline:
+
+.. code-block:: sh
+
+   scripts/save-secrets bender      # writes and lists bender-secrets-<date>.tgz.gpg
+
+It saves the files that each ``/srv/<project>`` ignores in git, like ``.env``,
+but not ``.bin/`` or lesjardinsdudore's 311G ``data/``. It also saves the
+deploy user's ``authorized_keys``, so the projects' deploy keys keep working,
+and the host's SSH keys. It needs passwordless ``sudo`` on the host, and asks
+for a passphrase to encrypt the file: keep that one in a password manager.
+
+After reinstalling a host, with the deploy user and the projects' clones back
+in place, restore them before deploying:
+
+.. code-block:: sh
+
+   scripts/restore-secrets bender bender-secrets-<date>.tgz.gpg
