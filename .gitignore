@@ -1,8 +1,5 @@
 # Environment variables
 .env
 
-# SSH key and known_hosts of the host, for its borg repositories
-ssh/
-
 # Downloaded tools, like taramatic
 .bin/

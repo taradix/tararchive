@@ -16,8 +16,17 @@ jobs:
       - name: Run check target
         run: make check
 
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Run test target
+        run: make test
+
   server-deploy:
     if: github.event_name == 'push'
-    needs: [check]
+    needs: [check, test]
     uses: ./.github/workflows/server-deploy.yml
     secrets: inherit
