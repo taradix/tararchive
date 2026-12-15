@@ -1,11 +1,11 @@
 # Environment variables
 .env
 
-# Downloaded tools, like taramatic
-.bin/
+# Lint checker
+node_modules/
 
-# pytest-xprocess cache
+# pytest-xprocess state
 .xprocess/
 
-# Keys the tests generate for BACKUP_HOST=test
-config/test/
+# Downloaded tools, like taramatic
+.bin/

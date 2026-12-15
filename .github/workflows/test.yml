@@ -13,6 +13,11 @@ jobs:
       - name: Check out
         uses: actions/checkout@v7
 
+      - name: Set up Node environment
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
       - name: Set up Python environment
         uses: taradix/.github/actions/setup-uv-env@81616f45bc7fac98d651553b760e5ca66de73c1d # v3
         with:
@@ -22,7 +27,7 @@ jobs:
       - name: Run check target
         run: make check
 
-  test:
+  backend-test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out
@@ -34,11 +39,12 @@ jobs:
           extras: test
           working-directory: backend
 
-      - name: Run test target
+      - name: Run backend test target
+        working-directory: backend
         run: make test
 
   server-deploy:
     if: github.event_name == 'push'
-    needs: [check, test]
+    needs: [backend-test, check]
     uses: ./.github/workflows/server-deploy.yml
     secrets: inherit

@@ -20,18 +20,17 @@ def source_ssh(request):
 @pytest.fixture(scope="session")
 def authorized_keys(source_ssh, request):
     """Authorized keys of the borg-server, allowing the source only its own repositories."""
-    path = request.config.rootpath.parent / "config" / "test" / "authorized_keys"
-    path.parent.mkdir(exist_ok=True)
+    path = request.config.cache.mkdir("tararchive") / "authorized_keys"
     key = (source_ssh / "id_ed25519.pub").read_text()
     path.write_text(f'restrict,command="borg serve --append-only --restrict-to-path /repos/source" {key}')
     return path
 
 
 @pytest.fixture(scope="session")
-def env_vars():
+def env_vars(authorized_keys):
     """Environment variables for the services."""
     return {
-        "BACKUP_HOST": "test",
+        "AUTHORIZED_KEYS": str(authorized_keys),
         # A host port of its own, so the tests don't clash with a deployed borg-server.
         "BORG_SERVER_PORT": "12222",
     }

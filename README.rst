@@ -48,7 +48,7 @@ In ``/srv/tararchive``:
 
 .. code-block:: sh
 
-   cp .env.example .env    # set BACKUP_HOST
+   cp .env.example .env    # set AUTHORIZED_KEYS
 
 A push to main deploys to mx, nibbler and bender, one at a time. Each host has
 a GitHub environment of the same name with the ``SSH_HOST``, ``SSH_USER``,

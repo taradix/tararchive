@@ -1,4 +1,6 @@
 ENV := .env
+NODE_MODULES := node_modules
+TOUCH := node -e "import fs from 'fs'; const f=process.argv[1]; try{fs.utimesSync(f,new Date(),new Date())}catch{fs.closeSync(fs.openSync(f,'w'))}"
 
 SUBDIRS := backend
 TARGETS := setup check test coverage
@@ -10,10 +12,24 @@ $(TARGETS): $(SUBDIRS)
 $(SUBDIRS):
 	@$(MAKE) -C $@ $(MAKECMDGOALS)
 
+package-lock.json: package.json
+	@echo "==> Updating lock file..."
+	@npm install --package-lock-only
+
+# Build node_modules with deps.
+$(NODE_MODULES): package-lock.json
+	@echo "==> Installing Node environment..."
+	@npm install
+	@$(TOUCH) $@
+
+# Convenience target to build node_modules
+.PHONY: setup
+setup: $(NODE_MODULES)
+
 .PHONY: check
-check:
-	@echo "==> Validating compose file..."
-	@BACKUP_HOST=mx docker compose config --quiet
+check: $(NODE_MODULES)
+	@echo "==> Linting docker compose files..."
+	@npm run lint
 
 # renovate: datasource=github-releases depName=taradix/taramatic
 TARAMATIC_VERSION := v0.0.17
