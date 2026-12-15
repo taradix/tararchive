@@ -4,13 +4,13 @@ services:
   borg-server:
     image: ghcr.io/borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b
     volumes:
-      - ./borg-server:/etc/tararchive:ro
+      - ./borg-server:/etc/borg-server:ro
       - ${AUTHORIZED_KEYS:?}:/authorized_keys:ro
       - borg-server-keys:/keys
       - repos:/repos
     ports:
       - '${BORG_SERVER_PORT:-2222}:2222'
-    entrypoint: [ sh, /etc/tararchive/start.sh ]
+    entrypoint: [ sh, /etc/borg-server/start.sh ]
     restart: always
 
 volumes:
