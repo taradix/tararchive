@@ -1,5 +1,0 @@
-services:
-  borg-server:
-    ports: !reset []
-    volumes:
-      - ${TEST_AUTHORIZED_KEYS:?}:/authorized_keys:ro

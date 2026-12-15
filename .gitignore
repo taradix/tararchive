@@ -6,3 +6,6 @@
 
 # pytest-xprocess cache
 .xprocess/
+
+# Keys the tests generate for BACKUP_HOST=test
+config/test/
