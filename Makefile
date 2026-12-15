@@ -1,16 +1,19 @@
 ENV := .env
 
+SUBDIRS := backend
+TARGETS := setup check test coverage
+
 -include $(ENV)
+
+.PHONY: $(TARGETS) $(SUBDIRS)
+$(TARGETS): $(SUBDIRS)
+$(SUBDIRS):
+	@$(MAKE) -C $@ $(MAKECMDGOALS)
 
 .PHONY: check
 check:
 	@echo "==> Validating compose file..."
 	@BACKUP_HOST=mx docker compose config --quiet
-
-.PHONY: test
-test:
-	@echo "==> Testing borg-server..."
-	@tests/borg-server.sh
 
 # renovate: datasource=github-releases depName=taradix/taramatic
 TARAMATIC_VERSION := v0.0.17

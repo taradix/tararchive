@@ -3,3 +3,6 @@
 
 # Downloaded tools, like taramatic
 .bin/
+
+# pytest-xprocess cache
+.xprocess/

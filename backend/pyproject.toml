@@ -1,0 +1,92 @@
+[project]
+name = "tararchive"
+version = "0.0.0"
+description = "Archives de Taram."
+authors = [
+    {name = "Marc Tardif", email = "marc@taram.ca"},
+]
+readme = "README.rst"
+
+requires-python = ">=3.15,<4.0"
+dependencies = []
+
+[project.optional-dependencies]
+
+test = [
+  "pytest>=9.0.0,<10.0.0",
+  "pytest-xdocker>=0.5.1,<1.0.0",
+]
+
+check = [
+  "ruff>=0.15.0,<1.0.0",
+]
+
+[project.entry-points."pytest11"]
+tararchive-services = "tararchive.testing.services"
+
+[project.urls]
+Repository = "https://github.com/taradix/tararchive"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+fix = true
+
+[tool.ruff.lint]
+select = [
+    # flake8-2020
+    "YTT",
+    # flake8-bandit
+    "S",
+    # flake8-bugbear
+    "B",
+    # flake8-builtins
+    "A",
+    # flake8-comprehensions
+    "C4",
+    # flake8-debugger
+    "T10",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+    # mccabe
+    "C90",
+    # pycodestyle
+    "E", "W",
+    # pyflakes
+    "F",
+    # pygrep-hooks
+    "PGH",
+    # pyupgrade
+    "UP",
+    # ruff
+    "RUF",
+    # tryceratops
+    "TRY",
+]
+ignore = [
+    # LineTooLong
+    "E501",
+    # DoNotAssignLambda
+    "E731",
+    # Create your own exception
+    "TRY002",
+    # Avoid specifying long messages outside the exception class
+    "TRY003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S106", "S310"]
+
+# Pytest options:
+#   https://docs.pytest.org/en/6.2.x/reference.html#ini-options-ref
+[tool.pytest.ini_options]
+testpaths = [
+    "tararchive",
+    "tests",
+]
