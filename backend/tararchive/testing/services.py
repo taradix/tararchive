@@ -115,16 +115,9 @@ def borg_server_service(compose_server, authorized_keys, request):
 
 
 @pytest.fixture(scope="session")
-def borgmatic_service(compose_server, borg_server_service, host_ssh):
+def borgmatic_service(compose_server, borg_server, host_ssh):
     """Borgmatic service fixture, trusting the borg-server, after borgmatic-init created its repositories."""
-    keyscan = (
-        docker.run(borg_server_service.inspect["Config"]["Image"])
-        .with_remove()
-        .with_optionals("--network", borg_server_service.network, "--entrypoint", "ssh-keyscan")
-        .with_command("-p", "2222", "borg-server")
-        .execute(capture_output=True, text=True)
-    )
-    (host_ssh / "known_hosts").write_text(keyscan.stdout)
+    (host_ssh / "known_hosts").write_text(borg_server.known_hosts())
     server = compose_server("crond: crond")
     server.compose(docker).run("borgmatic-init").with_remove().execute()
     with server.run("borgmatic") as service:

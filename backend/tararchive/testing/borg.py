@@ -41,6 +41,17 @@ class BorgServer:
             .execute(capture_output=True, text=True, check=check)
         )
 
+    def known_hosts(self):
+        """Return the borg-server's host keys, as ssh-keyscan writes them for known_hosts."""
+        return (
+            docker.run(self.service.inspect["Config"]["Image"])
+            .with_remove()
+            .with_optionals("--network", self.service.network, "--entrypoint", "ssh-keyscan")
+            .with_command("-p", "2222", "borg-server")
+            .execute(capture_output=True, text=True)
+            .stdout
+        )
+
     def segments(self, path):
         """Return the data segments of the repository at path."""
         return set(docker.exec_(self.service.name).with_command("find", f"{path}/data", "-type", "f").execute().split())
