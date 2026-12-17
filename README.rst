@@ -63,8 +63,8 @@ The first two steps don't need ``borg-server`` running yet.
    ``ssh://root@<target>:2222/repos/<project>``, in its ``.env``. Use the local
    target's IP address, since containers may not resolve local host names.
 
-Setting up a host
------------------
+Setup
+-----
 
 In ``/srv/tararchive``:
 
