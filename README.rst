@@ -10,8 +10,8 @@ Where the taradix projects store their backups.
 Each project backs itself up with its own ``borgmatic`` service, which knows
 the project's volumes and databases. tararchive only knows the projects and
 the hosts. Every host runs ``borg-server``: it receives the projects' archives
-from the other hosts, on port 2222, into the ``repos`` volume. The hosts only
-need Docker.
+from the other hosts, on port 2222, into the ``borg-server-repos`` volume. The
+hosts only need Docker.
 
 =========  ===========  ============
 Projects   Local copy   Offsite copy
