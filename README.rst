@@ -82,6 +82,41 @@ target's IP address, since containers may not resolve local host names.
 The project creates its repositories with ``--make-parent-dirs``, since
 ``/repositories/<host>`` doesn't exist until the host's first one.
 
+Backing up the host
+-------------------
+
+tararchive's own ``borgmatic`` backs up its host nightly at 01:00, to the same
+targets as the host's projects. It keeps what the projects' backups can't:
+
+* ``/srv``, with each project's ``.env`` and other files it ignores in git, but
+  not ``.bin/`` or lesjardinsdudore's ``data/``.
+* The deploy user's ``~/.ssh``, so the projects' deploy keys keep working
+  after a reinstall.
+* ``/etc/ssh``, so the host keeps its SSH host keys.
+
+It uses the host's key, like the projects, with its repositories at
+``ssh://root@<target>:2222/repos/<host>/host``. ``borgmatic-init`` creates them
+on each deploy, if they're missing.
+
+Keep a copy of ``/srv/tararchive/.env`` in a password manager. Its
+``BORG_PASSPHRASE`` is the only key to the archives, and to every project's
+``.env`` inside them.
+
+To restore a reinstalled host, clone tararchive into ``/srv/tararchive``, put
+its ``.env`` back, and create a temporary key as in step 1 of "Setup". Add its
+line next to the old one in the targets' ``authorized_keys``: append-only keys
+can still read. Once that's deployed, trust the targets as in step 3, and
+extract the latest archive into the host:
+
+.. code-block:: sh
+
+   docker compose run --rm -v /:/restore borgmatic \
+     borgmatic extract --repository local --archive latest --destination /restore
+
+The archive brings back the host's old key and ``known_hosts``, so remove the
+temporary key's lines afterwards. If the host was compromised, replace the old
+key's lines instead.
+
 Pruning
 -------
 
