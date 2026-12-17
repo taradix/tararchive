@@ -95,8 +95,8 @@ targets as the host's projects. It keeps what the projects' backups can't:
 * ``/etc/ssh``, so the host keeps its SSH host keys.
 
 It uses the host's key, like the projects, with its repositories at
-``ssh://root@<target>:2222/repos/<host>/host``. The nightly backup creates them
-if they're missing. mx reaches bender at ``taram.ca:1222`` and nibbler at
+``ssh://root@<target>:2222/repositories/<host>/host``. The nightly backup
+creates them if they're missing. mx reaches bender at ``taram.ca:1222`` and nibbler at
 ``taram.ca:2222``, through the home gateway.
 
 Keep a copy of ``/srv/tararchive/.env`` in a password manager. Its
