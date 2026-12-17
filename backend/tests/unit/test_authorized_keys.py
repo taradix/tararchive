@@ -10,7 +10,7 @@ def test_authorized_keys_are_restricted_to_their_host(request):
         line
         for line in lines
         if not line.startswith(
-            f'restrict,command="borg serve --append-only --restrict-to-path /repos/{line.split()[-1]}" '
+            f'restrict,command="borg serve --append-only --restrict-to-path /repositories/{line.split()[-1]}" '
         )
     ]
 

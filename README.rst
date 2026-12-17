@@ -10,8 +10,8 @@ Where the taradix projects store their backups.
 Each project backs itself up with its own ``borgmatic`` service, which knows
 the project's volumes and databases. tararchive only knows the projects and
 the hosts. Every host runs ``borg-server``: it receives the projects' archives
-from the other hosts, on port 2222, into the ``borg-server-repos`` volume. The
-hosts only need Docker.
+from the other hosts, on port 2222, into the ``borg-server-repositories``
+volume. The hosts only need Docker.
 
 =========  ===========  ============
 Host       Local copy   Offsite copy
@@ -56,7 +56,7 @@ The first two steps don't need ``borg-server`` running yet.
 
    .. code-block::
 
-      restrict,command="borg serve --append-only --restrict-to-path /repos/<host>" ssh-ed25519 AAAA... <host>
+      restrict,command="borg serve --append-only --restrict-to-path /repositories/<host>" ssh-ed25519 AAAA... <host>
 
    The key can only run ``borg serve --append-only`` on the host's
    repositories. So the host can add archives, but it can't delete history,
@@ -76,10 +76,11 @@ Adding a project
 
 Nothing changes here. The project's ``compose.prod.yml`` mounts the host's key,
 ``/srv/tararchive/borgmatic/ssh``, at ``/root/.ssh``, and its ``.env`` points
-its repositories at ``ssh://root@<target>:2222/repos/<host>/<project>``. Use the
-local target's IP address, since containers may not resolve local host names.
+its repositories at
+``ssh://root@<target>:2222/repositories/<host>/<project>``. Use the local
+target's IP address, since containers may not resolve local host names.
 The project creates its repositories with ``--make-parent-dirs``, since
-``/repos/<host>`` doesn't exist until the host's first one.
+``/repositories/<host>`` doesn't exist until the host's first one.
 
 Pruning
 -------
@@ -90,5 +91,5 @@ target, check each archive list, then free the space:
 
 .. code-block:: sh
 
-   docker compose exec borg-server borg list /repos/<host>/<project>      # asks for the project's passphrase
-   docker compose exec borg-server borg compact /repos/<host>/<project>
+   docker compose exec borg-server borg list /repositories/<host>/<project>      # asks for the project's passphrase
+   docker compose exec borg-server borg compact /repositories/<host>/<project>

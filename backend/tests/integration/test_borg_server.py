@@ -8,7 +8,7 @@ import pytest
 @pytest.fixture
 def repository_path():
     """Path of a new repository allowed for the source."""
-    return f"/repos/source/{uuid4().hex}"
+    return f"/repositories/source/{uuid4().hex}"
 
 
 def test_source_can_create_and_list_archives(borg_server, repository_path):
@@ -25,7 +25,7 @@ def test_source_can_create_and_list_archives(borg_server, repository_path):
 
 def test_source_cannot_reach_another_repository(borg_server):
     """A source should be refused a repository outside its own path."""
-    result = borg_server.source(f"borg init -e repokey-blake2 {borg_server.url('/repos/other')}", check=False)
+    result = borg_server.source(f"borg init -e repokey-blake2 {borg_server.url('/repositories/other')}", check=False)
 
     assert "Repository path not allowed" in result.stderr
 

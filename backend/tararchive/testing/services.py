@@ -22,7 +22,7 @@ def authorized_keys(source_ssh, request):
     """Authorized keys of the borg-server, allowing the source only its own repositories."""
     path = request.config.cache.mkdir("tararchive") / "authorized_keys"
     key = (source_ssh / "id_ed25519.pub").read_text()
-    path.write_text(f'restrict,command="borg serve --append-only --restrict-to-path /repos/source" {key}')
+    path.write_text(f'restrict,command="borg serve --append-only --restrict-to-path /repositories/source" {key}')
     return path
 
 

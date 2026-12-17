@@ -1,2 +1,2 @@
-restrict,command="borg serve --append-only --restrict-to-path /repos/bender" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJW0mZU9dXXiMDf/yChHCybUperOIB7iYEXPYlj/fIB3 bender
-restrict,command="borg serve --append-only --restrict-to-path /repos/nibbler" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJsZEWBrvq8YfRwgwD9rY4p/Ha5QHlerVIPCeMe2VTli nibbler
+restrict,command="borg serve --append-only --restrict-to-path /repositories/bender" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJW0mZU9dXXiMDf/yChHCybUperOIB7iYEXPYlj/fIB3 bender
+restrict,command="borg serve --append-only --restrict-to-path /repositories/nibbler" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJsZEWBrvq8YfRwgwD9rY4p/Ha5QHlerVIPCeMe2VTli nibbler
