@@ -4,8 +4,6 @@ from uuid import uuid4
 
 import pytest
 
-from tararchive.testing.borg import SSH
-
 
 @pytest.fixture
 def repository_path():
@@ -34,7 +32,7 @@ def test_source_cannot_reach_another_repository(borg_server):
 
 def test_source_cannot_open_a_shell(borg_server):
     """A source's key should only run borg serve, not a command of its choice."""
-    result = borg_server.source(f"{SSH} root@borg-server id")
+    result = borg_server.source(f"{borg_server.rsh} root@borg-server id")
 
     assert "uid=" not in result.stdout
 
