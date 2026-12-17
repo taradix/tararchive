@@ -1,6 +1,9 @@
 # Environment variables
 .env
 
+# The host's SSH key and known_hosts, for its projects' repositories
+borgmatic/ssh/
+
 # Lint checker
 node_modules/
 
