@@ -13,11 +13,11 @@ class BorgServer:
 
     service: DockerContainer
     ssh: Path
-    port: int
 
-    @classmethod
-    def from_service(cls, service: DockerContainer, ssh: Path) -> "BorgServer":
-        return cls(service, ssh, service.exposed_port)
+    @property
+    def port(self):
+        """Port of the borg-server on the compose network."""
+        return self.service.exposed_port
 
     @property
     def rsh(self):
@@ -49,4 +49,4 @@ class BorgServer:
 @pytest.fixture(scope="session")
 def borg_server(borg_server_service, source_ssh):
     """Borg server fixture, reached with the source's SSH key."""
-    return BorgServer.from_service(borg_server_service, source_ssh)
+    return BorgServer(borg_server_service, source_ssh)
