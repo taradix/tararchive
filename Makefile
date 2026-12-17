@@ -62,6 +62,6 @@ undeploy:
 .PHONY: clean
 clean:
 	@echo "==> Cleaning ignored files..."
-	@git clean -Xfd -e '!.env'
+	@git clean -Xfd -e '!.env' -e '!borgmatic/ssh/'
 
 .DEFAULT_GOAL := check
