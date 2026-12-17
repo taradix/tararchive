@@ -1,0 +1,1 @@
+restrict,command="borg serve --append-only --restrict-to-path /repos/taramail" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJW0mZU9dXXiMDf/yChHCybUperOIB7iYEXPYlj/fIB3 taramail@bender
