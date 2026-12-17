@@ -1,8 +1,14 @@
 # Environment variables
 .env
 
-# SSH key and known_hosts of the host, for its borg repositories
-ssh/
+# The host's SSH key and known_hosts, for its projects' repositories
+borgmatic/ssh/
+
+# Lint checker
+node_modules/
+
+# pytest-xprocess state
+.xprocess/
 
 # Downloaded tools, like taramatic
 .bin/
