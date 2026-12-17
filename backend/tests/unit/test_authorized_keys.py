@@ -1,16 +1,18 @@
 """Unit tests for the hosts' authorized_keys."""
 
-from pathlib import Path
 
-import pytest
-
-CONFIG = Path(__file__).parents[3] / "config"
-KEYS = [line for path in sorted(CONFIG.glob("*/authorized_keys")) for line in path.read_text().splitlines() if line]
-
-
-@pytest.mark.parametrize("line", KEYS)
-def test_authorized_key_is_restricted_to_its_host(line):
+def test_authorized_keys_are_restricted_to_their_host(request):
     """Each key should only run borg serve, append-only, on its host's repositories."""
-    host = line.split()[-1]
+    paths = (request.config.rootpath.parent / "config").glob("*/authorized_keys")
+    lines = [line for path in paths for line in path.read_text().splitlines() if line]
 
-    assert line.startswith(f'restrict,command="borg serve --append-only --restrict-to-path /repos/{host}" ')
+    unrestricted = [
+        line
+        for line in lines
+        if not line.startswith(
+            f'restrict,command="borg serve --append-only --restrict-to-path /repos/{line.split()[-1]}" '
+        )
+    ]
+
+    assert lines
+    assert not unrestricted
