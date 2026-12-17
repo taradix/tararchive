@@ -14,10 +14,11 @@ from the other hosts, on port 2222, into the ``borg-server-repos`` volume. The
 hosts only need Docker.
 
 =========  ===========  ============
-Projects   Local copy   Offsite copy
+Host       Local copy   Offsite copy
 =========  ===========  ============
 bender     nibbler      mx
 nibbler    bender       mx
+mx         bender       nibbler
 =========  ===========  ============
 
 Each project has its own repository on each target, and its own passphrase.

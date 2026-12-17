@@ -28,7 +28,7 @@ class BorgServer:
         """Return the URL of the repository at path."""
         return f"ssh://root@borg-server:{self.port}{path}"
 
-    def source(self, command):
+    def source(self, command, check=True):
         """Run a shell command in a source container, with the source's SSH key."""
         return (
             docker.run(self.service.inspect["Config"]["Image"])
@@ -38,12 +38,12 @@ class BorgServer:
             .with_env("BORG_PASSPHRASE", "test")
             .with_env("BORG_RSH", self.rsh)
             .with_command("-c", command)
-            .execute(capture_output=True, text=True, check=False)
+            .execute(capture_output=True, text=True, check=check)
         )
 
     def segments(self, path):
-        """Count the data segments of the repository at path."""
-        return len(docker.exec_(self.service.name).with_command("ls", f"{path}/data/0").execute().split())
+        """Return the data segments of the repository at path."""
+        return set(docker.exec_(self.service.name).with_command("find", f"{path}/data", "-type", "f").execute().split())
 
 
 @pytest.fixture(scope="session")

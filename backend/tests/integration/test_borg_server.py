@@ -25,15 +25,16 @@ def test_source_can_create_and_list_archives(borg_server, repository_path):
 
 def test_source_cannot_reach_another_repository(borg_server):
     """A source should be refused a repository outside its own path."""
-    result = borg_server.source(f"borg init -e repokey-blake2 {borg_server.url('/repos/other')}")
+    result = borg_server.source(f"borg init -e repokey-blake2 {borg_server.url('/repos/other')}", check=False)
 
     assert "Repository path not allowed" in result.stderr
 
 
 def test_source_cannot_open_a_shell(borg_server):
     """A source's key should only run borg serve, not a command of its choice."""
-    result = borg_server.source(f"{borg_server.rsh} root@borg-server id")
+    result = borg_server.source(f"{borg_server.rsh} root@borg-server id", check=False)
 
+    assert result.returncode != 255, result.stderr
     assert "uid=" not in result.stdout
 
 
