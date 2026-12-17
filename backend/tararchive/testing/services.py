@@ -15,25 +15,14 @@ HOST_FILES = {
 }
 
 
-def ssh_dir(request, name):
-    """Cached SSH directory with its own key, to mount as /root/.ssh."""
-    ssh = request.config.cache.mkdir("tararchive") / name
+@pytest.fixture(scope="session")
+def source_ssh(request):
+    """SSH directory of a source host, with its key, to mount as /root/.ssh."""
+    ssh = request.config.cache.mkdir("tararchive") / "ssh"
     if not ssh.exists():
         ssh.mkdir()
         run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", ssh / "id_ed25519"], check=True)  # noqa: S603, S607
     return ssh
-
-
-@pytest.fixture(scope="session")
-def source_ssh(request):
-    """SSH directory of a project that backs up to the borg-server."""
-    return ssh_dir(request, "ssh")
-
-
-@pytest.fixture(scope="session")
-def host_ssh(request):
-    """SSH directory of the host's borgmatic."""
-    return ssh_dir(request, "host-ssh")
 
 
 @pytest.fixture(scope="session")
@@ -48,30 +37,27 @@ def host_root(request):
 
 
 @pytest.fixture(scope="session")
-def authorized_keys(source_ssh, host_ssh, request):
-    """Authorized keys of the borg-server, allowing the source and the host only their own repositories."""
+def authorized_keys(source_ssh, request):
+    """Authorized keys of the borg-server, allowing the source host only its own repositories."""
     path = request.config.cache.mkdir("tararchive") / "authorized_keys"
-    source_key = (source_ssh / "id_ed25519.pub").read_text()
-    host_key = (host_ssh / "id_ed25519.pub").read_text()
-    path.write_text(
-        f'restrict,command="borg serve --append-only --restrict-to-path /repositories/source" {source_key}'
-        f'restrict,command="borg serve --append-only --restrict-to-path /repositories/host --restrict-to-path /repositories/host-offsite" {host_key}'
-    )
+    key = (source_ssh / "id_ed25519.pub").read_text()
+    path.write_text(f'restrict,command="borg serve --append-only --restrict-to-path /repositories/source" {key}')
     return path
 
 
 @pytest.fixture(scope="session")
-def env_vars(authorized_keys, host_ssh, host_root):
+def env_vars(authorized_keys, source_ssh, host_root):
     """Environment variables for the services."""
     return {
         "AUTHORIZED_KEYS": str(authorized_keys),
         # A host port of its own, so the tests don't clash with a deployed borg-server.
         "BORG_SERVER_PORT": "12222",
         "BORG_PASSPHRASE": "test",
-        "BORGMATIC_SSH": str(host_ssh),
+        "BORGMATIC_SSH": str(source_ssh),
         "HOST_ROOT": str(host_root),
-        "BACKUP_REPOSITORY": "ssh://root@borg-server:2222/repositories/host",
-        "BACKUP_REPOSITORY_OFFSITE": "ssh://root@borg-server:2222/repositories/host-offsite",
+        # Both on the one test borg-server, under the source host's path.
+        "BORGMATIC_REPOSITORY_LOCAL": "ssh://root@borg-server:2222/repositories/source/host",
+        "BORGMATIC_REPOSITORY_OFFSITE": "ssh://root@borg-server:2222/repositories/source/host-offsite",
     }
 
 
@@ -115,9 +101,9 @@ def borg_server_service(compose_server, authorized_keys, request):
 
 
 @pytest.fixture(scope="session")
-def borgmatic_service(compose_server, borg_server, host_ssh):
+def borgmatic_service(compose_server, borg_server, source_ssh):
     """Borgmatic service fixture, trusting the borg-server, after borgmatic-init created its repositories."""
-    (host_ssh / "known_hosts").write_text(borg_server.known_hosts())
+    (source_ssh / "known_hosts").write_text(borg_server.known_hosts())
     server = compose_server("crond: crond")
     server.compose(docker).run("borgmatic-init").with_remove().execute()
     with server.run("borgmatic") as service:
