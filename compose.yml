@@ -13,6 +13,29 @@ services:
     entrypoint: [ sh, /etc/borg-server/start.sh ]
     restart: always
 
+  borgmatic:
+    image: ghcr.io/borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b
+    volumes:
+      - ./borgmatic:/etc/borgmatic:ro
+      - ${BORGMATIC_SSH:-./borgmatic/ssh}:/root/.ssh:ro
+      - ${HOST_ROOT:-}/srv:/host/srv:ro
+      - ${HOST_ROOT:-}/home/deploy/.ssh:/host/home/deploy/.ssh:ro
+      - ${HOST_ROOT:-}/etc/ssh:/host/etc/ssh:ro
+      - borgmatic-borg-config:/root/.config/borg
+      - borgmatic-borg-cache:/root/.cache/borg
+      - borgmatic-state:/root/.local/state/borgmatic
+    environment:
+      - BORG_PASSPHRASE=${BORG_PASSPHRASE:?}
+      - BORGMATIC_REPOSITORY_LOCAL=${BORGMATIC_REPOSITORY_LOCAL:?}
+      - BORGMATIC_REPOSITORY_OFFSITE=${BORGMATIC_REPOSITORY_OFFSITE:?}
+      - CRON=0 1 * * *
+      - CRON_COMMAND=borgmatic-start repo-create --encryption repokey-blake2 --make-parent-dirs 2>&1; borgmatic-start --stats -v 0 2>&1
+      - TZ=${TZ:-UTC}
+    restart: always
+
 volumes:
   borg-server-keys:
   borg-server-repositories:
+  borgmatic-borg-cache:
+  borgmatic-borg-config:
+  borgmatic-state:
