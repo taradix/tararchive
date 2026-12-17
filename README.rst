@@ -26,20 +26,42 @@ Borg encrypts on the source host, so the targets only hold ciphertext.
 Adding a project
 ----------------
 
-Add the project's public key to ``config/<target>/authorized_keys`` on each of
-its targets:
+The first two steps don't need ``borg-server`` running yet.
 
-.. code-block::
+1. On the project's host, create its key, without a passphrase since
+   borgmatic runs unattended. Projects keep it in ``borgmatic/ssh/``, which
+   they gitignore:
 
-   restrict,command="borg serve --append-only --restrict-to-path /repos/<project>" ssh-ed25519 AAAA... <project>@<host>
+   .. code-block:: sh
 
-The key can only run ``borg serve --append-only`` on that project's
-repository. So the project can add archives, but it can't delete history,
-open a shell, or reach another project's repository. ``make test`` checks
-each of these.
+      cd /srv/<project>
+      sudo -u deploy mkdir -p borgmatic/ssh
+      sudo -u deploy ssh-keygen -t ed25519 -N '' -C <project>@<host> -f borgmatic/ssh/id_ed25519
+      cat borgmatic/ssh/id_ed25519.pub
 
-The project's ``.env`` then points at the targets, for example
-``ssh://root@nibbler:2222/repos/<project>``.
+2. In this repository, add a line with that public key to
+   ``config/<target>/authorized_keys``, for both of its targets in the table
+   above:
+
+   .. code-block::
+
+      restrict,command="borg serve --append-only --restrict-to-path /repos/<project>" ssh-ed25519 AAAA... <project>@<host>
+
+   The key can only run ``borg serve --append-only`` on that project's
+   repository. So the project can add archives, but it can't delete history,
+   open a shell, or reach another project's repository. ``make test`` checks
+   each of these.
+
+3. Once the targets run ``borg-server``, trust their host keys on the project's
+   host, with the same names as in the repository URLs:
+
+   .. code-block:: sh
+
+      ssh-keyscan -p 2222 <local target> <offsite target> | sudo -u deploy tee borgmatic/ssh/known_hosts
+
+4. Point the project's repositories at
+   ``ssh://root@<target>:2222/repos/<project>``, in its ``.env``. Use the local
+   target's IP address, since containers may not resolve local host names.
 
 Setting up a host
 -----------------
@@ -54,12 +76,6 @@ A push to main deploys to mx, nibbler and bender, one at a time. Each host has
 a GitHub environment of the same name with the ``SSH_HOST``, ``SSH_USER``,
 ``SSH_PRIVATE_KEY`` and ``SSH_PORT`` secrets, and a deploy key for
 ``/usr/local/bin/deploy /srv/tararchive``.
-
-Projects trust the server with:
-
-.. code-block:: sh
-
-   ssh-keyscan -p 2222 <host> >> ssh/known_hosts
 
 Pruning
 -------
