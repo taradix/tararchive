@@ -13,6 +13,7 @@ dependencies = []
 [project.optional-dependencies]
 
 test = [
+  "attrs>=26.1.0,<26.2.0",
   "pytest>=9.0.0,<10.0.0",
   "pytest-xdocker>=0.5.1,<1.0.0",
 ]
@@ -22,6 +23,7 @@ check = [
 ]
 
 [project.entry-points."pytest11"]
+tararchive-borg = "tararchive.testing.borg"
 tararchive-services = "tararchive.testing.services"
 
 [project.urls]

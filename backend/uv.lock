@@ -203,12 +203,14 @@ check = [
     { name = "ruff" },
 ]
 test = [
+    { name = "attrs" },
     { name = "pytest" },
     { name = "pytest-xdocker" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "attrs", marker = "extra == 'test'", specifier = ">=26.1.0,<26.2.0" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=9.0.0,<10.0.0" },
     { name = "pytest-xdocker", marker = "extra == 'test'", specifier = ">=0.5.1,<1.0.0" },
     { name = "ruff", marker = "extra == 'check'", specifier = ">=0.15.0,<1.0.0" },
