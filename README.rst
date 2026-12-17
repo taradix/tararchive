@@ -95,8 +95,9 @@ targets as the host's projects. It keeps what the projects' backups can't:
 * ``/etc/ssh``, so the host keeps its SSH host keys.
 
 It uses the host's key, like the projects, with its repositories at
-``ssh://root@<target>:2222/repos/<host>/host``. ``borgmatic-init`` creates them
-on each deploy, if they're missing.
+``ssh://root@<target>:2222/repos/<host>/host``. The nightly backup creates them
+if they're missing. mx reaches bender and nibbler through the gateway, on ports
+1222 and 2222.
 
 Keep a copy of ``/srv/tararchive/.env`` in a password manager. Its
 ``BORG_PASSPHRASE`` is the only key to the archives, and to every project's

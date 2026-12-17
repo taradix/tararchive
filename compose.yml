@@ -14,11 +14,6 @@ services:
     restart: always
 
   borgmatic:
-    entrypoint: [ /init ]
-    restart: always
-    extends: borgmatic-init
-
-  borgmatic-init:
     image: ghcr.io/borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b
     volumes:
       - ./borgmatic:/etc/borgmatic:ro
@@ -30,20 +25,13 @@ services:
       - borgmatic-borg-cache:/root/.cache/borg
       - borgmatic-state:/root/.local/state/borgmatic
     environment:
-      - BORG_PASSPHRASE=${BORG_PASSPHRASE}
+      - BORG_PASSPHRASE=${BORG_PASSPHRASE:?}
       - BORGMATIC_REPOSITORY_LOCAL=${BORGMATIC_REPOSITORY_LOCAL:?}
       - BORGMATIC_REPOSITORY_OFFSITE=${BORGMATIC_REPOSITORY_OFFSITE:?}
+      - CRON=0 1 * * *
+      - CRON_COMMAND=borgmatic-start repo-create --encryption repokey-blake2 --make-parent-dirs 2>&1; borgmatic-start --stats -v 0 2>&1
       - TZ=${TZ:-UTC}
-    entrypoint:
-      - sh
-      - -ec
-      - |
-        if [ -z "$$BORG_PASSPHRASE" ]; then
-          echo "BORG_PASSPHRASE is empty, so no repository is created" >&2
-          exit 1
-        fi
-        borgmatic repo-create --encryption repokey-blake2 --make-parent-dirs
-    restart: "no"
+    restart: always
 
 volumes:
   borg-server-keys:

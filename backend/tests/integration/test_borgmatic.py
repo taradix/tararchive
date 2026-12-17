@@ -13,11 +13,11 @@ def borgmatic(service, *args):
     return docker.exec_(service.name).with_command("borgmatic", *args).execute()
 
 
-@pytest.fixture(scope="module")
-def archived_paths(borgmatic_service):
-    """Paths in the latest archive of the local repository, after a backup."""
+@pytest.fixture(scope="module", params=["local", "offsite"])
+def archived_paths(request, borgmatic_service):
+    """Paths in the latest archive of each repository, after a backup."""
     borgmatic(borgmatic_service, "create")
-    listing = borgmatic(borgmatic_service, "list", "--repository", "local", "--archive", "latest", "--format", "{path}{NL}")
+    listing = borgmatic(borgmatic_service, "list", "--repository", request.param, "--archive", "latest", "--format", "{path}{NL}")
     return listing.split()
 
 
@@ -32,17 +32,10 @@ def test_borgmatic_skips_bin(archived_paths):
     assert "srv/app/.bin/taramatic" not in archived_paths
 
 
-def test_borgmatic_backs_up_offsite(borgmatic_service, archived_paths):
-    """The offsite repository should get an archive too."""
-    listing = borgmatic(borgmatic_service, "repo-list", "--repository", "offsite", "--short")
-
-    assert listing.split()
-
-
 def test_borgmatic_restores_env_in_a_new_container(compose_server, archived_paths):
     """Extracting the latest archive from a new container, as on a reinstalled host, should bring back a .env."""
     extract = "borgmatic extract --repository local --archive latest --path srv/app/.env --destination /restore"
-    command = f"mkdir /restore && {extract} >/dev/null 2>&1 && cat /restore/srv/app/.env"
+    command = f"mkdir /restore && {extract} && cat /restore/srv/app/.env"
 
     result = (
         compose_server("crond: crond")

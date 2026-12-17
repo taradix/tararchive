@@ -102,9 +102,10 @@ def borg_server_service(compose_server, authorized_keys, request):
 
 @pytest.fixture(scope="session")
 def borgmatic_service(compose_server, borg_server, source_ssh):
-    """Borgmatic service fixture, trusting the borg-server, after borgmatic-init created its repositories."""
+    """Borgmatic service fixture, trusting the borg-server, with its repositories created as the nightly backup does."""
     (source_ssh / "known_hosts").write_text(borg_server.known_hosts())
     server = compose_server("crond: crond")
-    server.compose(docker).run("borgmatic-init").with_remove().execute()
     with server.run("borgmatic") as service:
+        command = ["borgmatic", "repo-create", "--encryption", "repokey-blake2", "--make-parent-dirs"]
+        docker.exec_(service.name).with_command(*command).execute()
         yield service
