@@ -47,7 +47,7 @@ class BorgServer:
             docker.run(self.service.inspect["Config"]["Image"])
             .with_remove()
             .with_optionals("--network", self.service.network, "--entrypoint", "ssh-keyscan")
-            .with_command("-p", "2222", "borg-server")
+            .with_command("-p", str(self.port), "borg-server")
             .execute(capture_output=True, text=True)
             .stdout
         )
