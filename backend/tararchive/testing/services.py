@@ -55,7 +55,6 @@ def env_vars(authorized_keys, source_ssh, host_root):
         "BORG_PASSPHRASE": "test",
         "BORGMATIC_SSH": str(source_ssh),
         "HOST_ROOT": str(host_root),
-        "PROMETHEUS_PORT": "19090",
         # Both on the one test borg-server, under the source host's path.
         "BORGMATIC_REPOSITORY_LOCAL": "ssh://root@borg-server:2222/repositories/source/host",
         "BORGMATIC_REPOSITORY_OFFSITE": "ssh://root@borg-server:2222/repositories/source/host-offsite",
