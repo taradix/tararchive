@@ -1,9 +1,11 @@
-"""Borg server fixtures."""
+"""Borg server and exporter fixtures."""
 
 from pathlib import Path
+from urllib.request import urlopen
 
 import pytest
 from attrs import define
+from prometheus_client.parser import text_string_to_metric_families
 from pytest_xdocker.docker import DockerContainer, docker
 
 
@@ -41,6 +43,11 @@ class BorgServer:
             .execute(capture_output=True, text=True, check=check)
         )
 
+    def create_archive(self, path):
+        """Create a repository at path, with an archive named first, as a source does."""
+        repository = self.url(path)
+        return self.source(f"borg init --make-parent-dirs -e repokey-blake2 {repository} && borg create {repository}::first /etc/hostname")
+
     def known_hosts(self):
         """Return the borg-server's host keys, as ssh-keyscan writes them for known_hosts."""
         return (
@@ -57,7 +64,32 @@ class BorgServer:
         return set(docker.exec_(self.service.name).with_command("find", f"{path}/data", "-type", "f").execute().split())
 
 
+@define
+class BorgExporter:
+    """Borg exporter service, scraped as Prometheus does."""
+
+    service: DockerContainer
+
+    @property
+    def url(self):
+        """URL of the metrics on the compose network, where the exporter's port isn't published."""
+        return f"http://{self.service.ip}:9996/metrics"
+
+    def value(self, name, **labels):
+        """Return the value of the sample with name and exactly these labels, or None."""
+        with urlopen(self.url) as response:  # noqa: S310
+            families = text_string_to_metric_families(response.read().decode())
+            samples = [sample for family in families for sample in family.samples]
+        return next((sample.value for sample in samples if sample.name == name and sample.labels == labels), None)
+
+
 @pytest.fixture(scope="session")
 def borg_server(borg_server_service, source_ssh):
     """Borg server fixture, reached with the source's SSH key."""
     return BorgServer(borg_server_service, source_ssh)
+
+
+@pytest.fixture(scope="session")
+def borg_exporter(borg_exporter_service):
+    """Borg exporter fixture."""
+    return BorgExporter(borg_exporter_service)
