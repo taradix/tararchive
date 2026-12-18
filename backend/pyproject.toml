@@ -25,6 +25,7 @@ check = [
 
 [project.entry-points."pytest11"]
 tararchive-borg = "tararchive.testing.borg"
+tararchive-prometheus = "tararchive.testing.prometheus"
 tararchive-services = "tararchive.testing.services"
 
 [project.urls]
