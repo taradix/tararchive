@@ -117,3 +117,11 @@ def borgmatic_service(compose_server, borg_server, source_ssh):
         command = ["borgmatic", "repo-create", "--encryption", "repokey-blake2", "--make-parent-dirs"]
         docker.exec_(service.name).with_command(*command).execute()
         yield service
+
+
+@pytest.fixture(scope="session")
+def prometheus_service(compose_server, borg_exporter_service):
+    """Prometheus service fixture, with the exporter it scrapes."""
+    server = compose_server("Server is ready to receive web requests.")
+    with server.run("prometheus") as service:
+        yield service

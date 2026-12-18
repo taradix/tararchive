@@ -132,8 +132,11 @@ network:
 * ``borg_repository_size_bytes{source,project}``: the size of its data.
 
 It only reads the repositories' files, without their passphrases or locks, so
-new projects show up on their first backup. Its port isn't published: the
-monitoring that scrapes it joins tararchive's network.
+new projects show up on their first backup.
+
+``prometheus`` scrapes it, with the ``cluster="archive"`` label, for a
+Prometheus on the same host to federate at ``http://tararchive-prometheus:9090``
+on tararchive's network. Its port isn't published.
 
 Pruning
 -------
