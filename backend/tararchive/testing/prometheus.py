@@ -1,12 +1,13 @@
 """Prometheus fixtures."""
 
 import json
-from time import monotonic, sleep
 from urllib.request import urlopen
 
 import pytest
 from attrs import define
+from hamcrest import is_in, is_not
 from pytest_xdocker.docker import DockerContainer
+from pytest_xdocker.retry import retry
 
 
 @define
@@ -26,12 +27,13 @@ class Prometheus:
             targets = json.load(response)["data"]["activeTargets"]
         return [target for target in targets if target["labels"]["job"] == job]
 
-    def health(self, job, timeout=30):
-        """Return the health of job's targets, up or down, waiting up to timeout seconds for their first scrape."""
-        deadline = monotonic() + timeout
-        while (health := {target["health"] for target in self.targets(job)}) <= {"unknown"} and monotonic() < deadline:
-            sleep(1)
-        return health
+    def health(self, job):
+        """Return the health of job's targets, up or down, once Prometheus has discovered and scraped them."""
+
+        def current():
+            return {target["health"] for target in self.targets(job)}
+
+        return retry(current).until(is_not(is_in([set(), {"unknown"}])))
 
 
 @pytest.fixture(scope="session")
