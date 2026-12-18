@@ -28,7 +28,7 @@ services:
       - BORG_PASSPHRASE=${BORG_PASSPHRASE:?}
       - BORGMATIC_REPOSITORY_LOCAL=${BORGMATIC_REPOSITORY_LOCAL:?}
       - BORGMATIC_REPOSITORY_OFFSITE=${BORGMATIC_REPOSITORY_OFFSITE:?}
-      - CRON=0 1 * * *
+      - CRON=0 2 * * *
       - CRON_COMMAND=borgmatic-start repo-create --encryption repokey-blake2 --make-parent-dirs 2>&1; borgmatic-start --stats -v 0 2>&1
       - TZ=${TZ:-UTC}
     restart: always
