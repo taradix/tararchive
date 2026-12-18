@@ -46,9 +46,27 @@ services:
       - TZ=${TZ:-UTC}
     restart: always
 
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - '${PROMETHEUS_BIND:-127.0.0.1}:${PROMETHEUS_PORT:-9090}:9090'
+    networks:
+      default:
+        aliases:
+          - tararchive-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+    restart: always
+
 volumes:
   borg-server-keys:
   borg-server-repositories:
   borgmatic-borg-cache:
   borgmatic-borg-config:
   borgmatic-state:
+  prometheus-data:

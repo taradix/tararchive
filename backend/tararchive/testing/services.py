@@ -55,6 +55,7 @@ def env_vars(authorized_keys, source_ssh, host_root):
         "BORG_PASSPHRASE": "test",
         "BORGMATIC_SSH": str(source_ssh),
         "HOST_ROOT": str(host_root),
+        "PROMETHEUS_PORT": "19090",
         # Both on the one test borg-server, under the source host's path.
         "BORGMATIC_REPOSITORY_LOCAL": "ssh://root@borg-server:2222/repositories/source/host",
         "BORGMATIC_REPOSITORY_OFFSITE": "ssh://root@borg-server:2222/repositories/source/host-offsite",
@@ -116,4 +117,12 @@ def borgmatic_service(compose_server, borg_server, source_ssh):
     with server.run("borgmatic") as service:
         command = ["borgmatic", "repo-create", "--encryption", "repokey-blake2", "--make-parent-dirs"]
         docker.exec_(service.name).with_command(*command).execute()
+        yield service
+
+
+@pytest.fixture(scope="session")
+def prometheus_service(compose_server, borg_exporter_service):
+    """Prometheus service fixture, with the exporter it scrapes."""
+    server = compose_server("Server is ready to receive web requests.")
+    with server.run("prometheus") as service:
         yield service
