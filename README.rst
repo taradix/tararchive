@@ -120,6 +120,21 @@ The archive brings back the host's old key and ``known_hosts``, so remove the
 temporary key's lines afterwards. If the host was compromised, replace the old
 key's lines instead.
 
+Monitoring
+----------
+
+``borg-exporter`` serves Prometheus metrics for every repository the host
+receives, at ``http://tararchive-borg-exporter:9996/metrics`` on tararchive's
+network:
+
+* ``borg_last_backup_timestamp{source,project}``: the repository's last
+  commit, from its ``transactions`` log.
+* ``borg_repository_size_bytes{source,project}``: the size of its data.
+
+It only reads the repositories' files, without their passphrases or locks, so
+new projects show up on their first backup. Its port isn't published: the
+monitoring that scrapes it joins tararchive's network.
+
 Pruning
 -------
 

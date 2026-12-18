@@ -1,15 +1,5 @@
 """Integration tests for the borg-server service."""
 
-from uuid import uuid4
-
-import pytest
-
-
-@pytest.fixture
-def repository_path():
-    """Path of a new repository allowed for the source."""
-    return f"/repositories/source/{uuid4().hex}"
-
 
 def test_source_can_create_and_list_archives(borg_server, repository_path):
     """A source should create a repository, add an archive to it, and list it."""

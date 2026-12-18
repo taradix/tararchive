@@ -1,6 +1,19 @@
 name: tararchive
 
 services:
+  borg-exporter:
+    image: ghcr.io/borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b
+    volumes:
+      - ./borg-exporter:/etc/borg-exporter:ro
+      - borg-server-repositories:/repositories:ro
+    networks:
+      default:
+        aliases:
+          - tararchive-borg-exporter
+    entrypoint: [ python3, /etc/borg-exporter/exporter.py ]
+    restart: always
+    init: true
+
   borg-server:
     image: ghcr.io/borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b
     volumes:
