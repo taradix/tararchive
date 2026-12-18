@@ -252,7 +252,11 @@ source = { editable = "." }
 
 [package.optional-dependencies]
 check = [
+    { name = "attrs" },
     { name = "deptry" },
+    { name = "prometheus-client" },
+    { name = "pytest" },
+    { name = "pytest-xdocker" },
     { name = "ruff" },
 ]
 test = [
@@ -270,5 +274,6 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'test'", specifier = ">=9.0.0,<10.0.0" },
     { name = "pytest-xdocker", marker = "extra == 'test'", specifier = ">=0.5.1,<1.0.0" },
     { name = "ruff", marker = "extra == 'check'", specifier = ">=0.15.0,<1.0.0" },
+    { name = "tararchive", extras = ["test"], marker = "extra == 'check'" },
 ]
 provides-extras = ["test", "check"]
