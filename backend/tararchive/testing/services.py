@@ -90,6 +90,14 @@ def compose_server(env_file, process, request):
 
 
 @pytest.fixture(scope="session")
+def borg_exporter_service(compose_server):
+    """Borg exporter service fixture."""
+    server = compose_server("Listening on port")
+    with server.run("borg-exporter") as service:
+        yield service
+
+
+@pytest.fixture(scope="session")
 def borg_server_service(compose_server, authorized_keys, request):
     """Borg server service fixture, restarted when `authorized_keys` changed since it started."""
     keys = authorized_keys.read_text()

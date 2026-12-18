@@ -1,24 +1,11 @@
 """Integration tests for the borg-server service."""
 
-from uuid import uuid4
-
-import pytest
-
-
-@pytest.fixture
-def repository_path():
-    """Path of a new repository allowed for the source."""
-    return f"/repositories/source/{uuid4().hex}"
-
 
 def test_source_can_create_and_list_archives(borg_server, repository_path):
     """A source should create a repository, add an archive to it, and list it."""
-    repository = borg_server.url(repository_path)
+    borg_server.create_archive(repository_path)
 
-    result = borg_server.source(
-        f"borg init --make-parent-dirs -e repokey-blake2 {repository} && borg create {repository}::first /etc/hostname"
-        f" && borg list --short {repository}",
-    )
+    result = borg_server.source(f"borg list --short {borg_server.url(repository_path)}")
 
     assert result.stdout.split() == ["first"], result.stderr
 
@@ -40,8 +27,8 @@ def test_source_cannot_open_a_shell(borg_server):
 
 def test_deletion_keeps_the_data(borg_server, repository_path):
     """Deleting an archive and compacting should keep its data segments, so the deletion can be rolled back."""
+    borg_server.create_archive(repository_path)
     repository = borg_server.url(repository_path)
-    borg_server.source(f"borg init --make-parent-dirs -e repokey-blake2 {repository} && borg create {repository}::first /etc/hostname")
     before = borg_server.segments(repository_path)
 
     borg_server.source(f"borg delete {repository}::first && borg compact {repository}")
