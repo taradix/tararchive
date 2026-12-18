@@ -5,21 +5,12 @@ on:
   workflow_dispatch:
 
 jobs:
-  deploy:
+  server-deploy:
     strategy:
       max-parallel: 1
       matrix:
         host: [mx, nibbler, bender]
-    runs-on: ubuntu-latest
-    environment: ${{ matrix.host }}
-    concurrency: server-deploy-${{ github.repository }}-${{ matrix.host }}
-    steps:
-      - name: Deploy
-        uses: appleboy/ssh-action@v1.2.5
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          command_timeout: 30m
-          script: ${{ github.sha }}
+    uses: taradix/.github/.github/workflows/server-deploy.yml@5ed121c5e156f1236979b95da5c325bda84d14cf # v4
+    with:
+      environment: ${{ matrix.host }}
+    secrets: inherit
