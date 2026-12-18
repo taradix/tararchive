@@ -64,12 +64,14 @@ The first two steps don't need ``borg-server`` running yet.
    each of these. Each repository is still encrypted with its own project's
    passphrase.
 
-3. Once the targets run ``borg-server``, trust their host keys, with the same
-   names as in the repository URLs:
+3. Once the targets run ``borg-server``, trust their host keys, once per
+   target, with the same address and port as in the repository URLs. The port
+   is 2222, or for a target behind a NAT gateway, the gateway's address and the
+   port it forwards to the target's 2222:
 
    .. code-block:: sh
 
-      ssh-keyscan -p 2222 <local target> <offsite target> | sudo -u deploy tee borgmatic/ssh/known_hosts
+      ssh-keyscan -t ed25519 -p <port> <target> | sudo -u deploy tee -a borgmatic/ssh/known_hosts
 
 Adding a project
 ----------------
@@ -77,15 +79,16 @@ Adding a project
 Nothing changes here. The project's ``compose.prod.yml`` mounts the host's key,
 ``/srv/tararchive/borgmatic/ssh``, at ``/root/.ssh``, and its ``.env`` points
 its repositories at
-``ssh://root@<target>:2222/repositories/<host>/<project>``. Use the local
-target's IP address, since containers may not resolve local host names.
+``ssh://root@<target>:<port>/repositories/<host>/<project>``, with the address
+and port from step 3 of "Setup". Use the local target's IP address, since
+containers may not resolve local host names.
 The project creates its repositories with ``--make-parent-dirs``, since
 ``/repositories/<host>`` doesn't exist until the host's first one.
 
 Backing up the host
 -------------------
 
-tararchive's own ``borgmatic`` backs up its host nightly at 01:00, to the same
+tararchive's own ``borgmatic`` backs up its host nightly at 02:00, to the same
 targets as the host's projects. It keeps what the projects' backups can't:
 
 * ``/srv``, with each project's ``.env`` and other files it ignores in git, but
@@ -95,9 +98,8 @@ targets as the host's projects. It keeps what the projects' backups can't:
 * ``/etc/ssh``, so the host keeps its SSH host keys.
 
 It uses the host's key, like the projects, with its repositories at
-``ssh://root@<target>:2222/repositories/<host>/host``. The nightly backup
-creates them if they're missing. mx reaches bender at ``taram.ca:1222`` and nibbler at
-``taram.ca:2222``, through the home gateway.
+``ssh://root@<target>:<port>/repositories/<host>/host``. The nightly backup
+creates them if they're missing.
 
 Keep a copy of ``/srv/tararchive/.env`` in a password manager. Its
 ``BORG_PASSPHRASE`` is the only key to the archives, and to every project's
