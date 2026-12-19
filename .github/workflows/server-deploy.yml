@@ -9,7 +9,7 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        host: [mx, nibbler, bender]
+        host: [morbo, nibbler, bender]
     uses: taradix/.github/.github/workflows/server-deploy.yml@5ed121c5e156f1236979b95da5c325bda84d14cf # v4
     with:
       environment: ${{ matrix.host }}
