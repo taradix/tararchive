@@ -88,8 +88,9 @@ The project creates its repositories with ``--make-parent-dirs``, since
 Backing up the host
 -------------------
 
-tararchive's own ``borgmatic`` backs up its host nightly at 02:00, to the same
-targets as the host's projects. It keeps what the projects' backups can't:
+tararchive's own ``borgmatic`` backs up its host nightly at
+``BORGMATIC_HOUR`` (01:00 by default) in ``TZ``, to the same targets as the
+host's projects. It keeps what the projects' backups can't:
 
 * ``/srv``, with each project's ``.env`` and other files it ignores in git, but
   not ``.bin/`` or lesjardinsdudore's ``data/``.
