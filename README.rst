@@ -16,9 +16,9 @@ volume. The hosts only need Docker.
 =========  ===========  ============
 Host       Local copy   Offsite copy
 =========  ===========  ============
-bender     nibbler      mx
-nibbler    bender       mx
-mx         bender       nibbler
+bender     nibbler      morbo
+nibbler    bender       morbo
+morbo      bender       nibbler
 =========  ===========  ============
 
 Each project has its own repository on each target, and its own passphrase.
@@ -33,7 +33,7 @@ In ``/srv/tararchive``:
 
    cp .env.example .env    # set AUTHORIZED_KEYS
 
-A push to main deploys to mx, nibbler and bender, one at a time. Each host has
+A push to main deploys to morbo, nibbler and bender, one at a time. Each host has
 a GitHub environment of the same name with the ``SSH_HOST``, ``SSH_USER``,
 ``SSH_PRIVATE_KEY`` and ``SSH_PORT`` secrets, and a deploy key for
 ``/usr/local/bin/deploy /srv/tararchive``.
