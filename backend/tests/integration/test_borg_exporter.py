@@ -1,5 +1,6 @@
 """Integration tests for the borg-exporter service."""
 
+import re
 from time import time
 from uuid import uuid4
 
@@ -27,6 +28,18 @@ def test_exporter_escapes_repository_names(borg_exporter, borg_server_service):
     """A quote in a repository's name, which sources choose, should come back unchanged from the metrics."""
     name = f'quote"{uuid4().hex}'
     path = f"/repositories/source/{name}"
-    docker.exec_(borg_server_service.name).with_command("sh", "-c", f"mkdir -p '{path}' && touch '{path}/transactions'").execute()
+    docker.exec_(borg_server_service.name).with_command(
+        "sh", "-c", f"mkdir -p '{path}' && touch '{path}/transactions'"
+    ).execute()
 
     assert borg_exporter.value("borg_last_backup_timestamp", source="source", project=name) is not None
+
+
+def test_exporter_reports_the_metrics_of_the_alert_rules(borg_exporter, borg_server, repository_path, request):
+    """Every metric the alert rules use should be one the exporter reports, so renaming one fails here."""
+    borg_server.create_archive(repository_path)
+    rules = request.config.rootpath.parent / "prometheus" / "rules" / "tararchive.yml"
+
+    project = repository_path.rsplit("/", 1)[-1]
+    for name in set(re.findall(r"\bborg_\w+", rules.read_text())):
+        assert borg_exporter.value(name, source="source", project=project) is not None, name

@@ -1,0 +1,23 @@
+rule_files:
+  - ../rules/tararchive.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: No backup of a project for 26h
+    interval: 1h
+    input_series:
+      - series: 'borg_last_backup_timestamp{source="bender", project="taramail"}'
+        values: '0x30'
+      - series: 'borg_last_backup_timestamp{source="bender", project="tarameteo"}'
+        values: '0+3600x30'
+    alert_rule_test:
+      - eval_time: 27h
+        alertname: BackupMissing
+        exp_alerts:
+          - exp_labels:
+              source: bender
+              project: taramail
+              severity: page
+              summary: No backup of taramail from bender
+              description: This host hasn't received a backup of taramail from bender for 26h; backups run daily.
