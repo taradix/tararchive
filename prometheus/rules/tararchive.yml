@@ -1,0 +1,12 @@
+# tarapulse re-fires these alerts, federated, as decided in its ADR 0002:
+# federation drops annotations, so their text goes in labels. The host label
+# only joins at federation, so the text can't name it.
+groups:
+- name: tararchive
+  rules:
+  - alert: BackupMissing
+    expr: time() - borg_last_backup_timestamp > 26 * 3600
+    labels:
+      severity: page
+      summary: "No backup of {{ $labels.project }} from {{ $labels.source }}"
+      description: "This host hasn't received a backup of {{ $labels.project }} from {{ $labels.source }} for 26h; backups run daily."

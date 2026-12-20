@@ -1,7 +1,7 @@
 NODE_MODULES := node_modules
 TOUCH := node -e "import fs from 'fs'; const f=process.argv[1]; try{fs.utimesSync(f,new Date(),new Date())}catch{fs.closeSync(fs.openSync(f,'w'))}"
 
-SUBDIRS := backend
+SUBDIRS := backend prometheus
 TARGETS := setup check test coverage
 
 .PHONY: $(TARGETS) $(SUBDIRS)
