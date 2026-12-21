@@ -29,7 +29,7 @@ check: $(NODE_MODULES)
 	@npm run lint
 
 # renovate: datasource=github-releases depName=taradix/taramatic
-TARAMATIC_VERSION := v0.0.21
+TARAMATIC_VERSION := v0.0.23
 TARAMATIC := .bin/taramatic-$(TARAMATIC_VERSION)
 
 $(TARAMATIC):
@@ -41,20 +41,11 @@ $(TARAMATIC):
 
 .PHONY: deploy
 deploy: $(TARAMATIC)
-	@echo "==> Pulling images..."
-	@docker compose pull --quiet
-	@echo "==> Recreating changed services..."
 	@$(TARAMATIC) deploy --detach --remove-orphans --wait --no-build
-	@echo "==> Removing unused images older than a week..."
-	@docker image prune --all --force --filter "until=168h"
-	@echo "==> Deployment complete!"
-	@docker compose ps
 
 .PHONY: undeploy
-undeploy:
-	@echo "==> Stopping services..."
-	@docker compose down
-	@echo "==> Services stopped"
+undeploy: $(TARAMATIC)
+	@$(TARAMATIC) undeploy
 
 .PHONY: clean
 clean:
