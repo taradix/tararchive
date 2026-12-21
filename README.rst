@@ -150,3 +150,9 @@ target, check each archive list, then free the space:
 
    docker compose exec borg-server borg list /repositories/<host>/<project>      # asks for the project's passphrase
    docker compose exec borg-server borg compact /repositories/<host>/<project>
+
+
+Contributing
+------------
+
+See `how to contribute <https://github.com/taradix/.github/blob/main/docs/CONTRIBUTING.md>`_.
