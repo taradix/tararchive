@@ -9,3 +9,5 @@ AllowTcpForwarding no
 AllowAgentForwarding no
 X11Forwarding no
 PermitTunnel no
+# A fixed host id lets borg remove locks left by a borg serve that died with its container.
+SetEnv BORG_HOST_ID=borg-server
