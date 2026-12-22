@@ -1,12 +1,21 @@
 """Borg server and exporter fixtures."""
 
 from pathlib import Path
+from time import monotonic, sleep
 from urllib.request import urlopen
 
 import pytest
 from attrs import define
 from prometheus_client.parser import text_string_to_metric_families
 from pytest_xdocker.docker import DockerContainer, docker
+
+
+def wait_healthy(service, timeout=60):
+    """Return the health status of the service once it is no longer starting, or after timeout seconds."""
+    deadline = monotonic() + timeout
+    while (status := service.inspect["State"]["Health"]["Status"]) == "starting" and monotonic() < deadline:
+        sleep(1)
+    return status
 
 
 @define
