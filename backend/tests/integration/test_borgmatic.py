@@ -1,6 +1,7 @@
 """Integration tests for the borgmatic service, which backs up the host."""
 
-from subprocess import PIPE, STDOUT
+from subprocess import PIPE, STDOUT, Popen, run
+from time import sleep
 
 import pytest
 from pytest_xdocker.docker import docker
@@ -47,3 +48,18 @@ def test_borgmatic_restores_env_in_a_new_container(compose_server, archived_path
     )
 
     assert HOST_FILES["srv/app/.env"].strip() in result.stdout.splitlines()
+
+
+def test_borgmatic_retries_while_the_borg_server_restarts(borgmatic_service, borg_server_service):
+    """A backup started while the borg-server is down, as during a deploy of its host, should succeed once it is back."""
+    run(["docker", "stop", borg_server_service.name], check=True)  # noqa: S603, S607
+    try:
+        command = docker.exec_(borgmatic_service.name).with_command("borgmatic", "create", "--repository", "offsite")
+        backup = Popen(list(command), stdout=PIPE, stderr=STDOUT, text=True)  # noqa: S603
+        sleep(5)
+    finally:
+        run(["docker", "start", borg_server_service.name], check=True)  # noqa: S603, S607
+
+    output, _ = backup.communicate(timeout=120)
+
+    assert backup.returncode == 0, output

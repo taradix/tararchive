@@ -59,6 +59,11 @@ class BorgServer:
             .stdout
         )
 
+    def leave_lock(self, lock, roster, holder):
+        """Leave an exclusive lock with this roster and holder, as a borg serve that died does."""
+        command = f"mkdir {lock}.exclusive && touch {lock}.exclusive/{holder} && echo '{roster}' > {lock}.roster"
+        docker.exec_(self.service.name).with_command("sh", "-c", command).execute()
+
     def segments(self, path):
         """Return the data segments of the repository at path."""
         return set(docker.exec_(self.service.name).with_command("find", f"{path}/data", "-type", "f").execute().split())

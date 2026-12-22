@@ -34,3 +34,14 @@ def test_deletion_keeps_the_data(borg_server, repository_path):
     borg_server.source(f"borg delete {repository}::first && borg compact {repository}")
 
     assert borg_server.segments(repository_path) >= before
+
+
+def test_source_removes_a_lock_left_by_a_dead_server(borg_server, repository_path):
+    """A lock left by a borg serve that died, as when its container is recreated, should not block the next source."""
+    borg_server.create_archive(repository_path)
+    lock = f"{repository_path}/lock"
+    borg_server.leave_lock(lock, '{"exclusive": [["borg-server", 999999, 0]]}', "borg-server.999999-0")
+
+    result = borg_server.source(f"borg list --short {borg_server.url(repository_path)}", check=False)
+
+    assert result.stdout.split() == ["first"], result.stderr
