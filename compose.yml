@@ -15,6 +15,7 @@ services:
     # Replaces the image's healthcheck, which checks crond that only the borgmatic service runs.
     healthcheck:
       test: [ CMD, wget, -q, -O, /dev/null, http://127.0.0.1:9996/metrics ]
+      start_period: 60s
       start_interval: 2s
     init: true
 
@@ -31,6 +32,7 @@ services:
     restart: always
     healthcheck:
       test: [ CMD, nc, -z, 127.0.0.1, '2222' ]
+      start_period: 60s
       start_interval: 2s
 
   borgmatic:
