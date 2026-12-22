@@ -6,6 +6,8 @@ from uuid import uuid4
 
 from pytest_xdocker.docker import docker
 
+from tararchive.testing.borg import wait_healthy
+
 
 def test_exporter_reports_the_last_backup_of_each_repository(borg_exporter, borg_server, repository_path):
     """A source's new archive should be its repository's last backup."""
@@ -43,3 +45,8 @@ def test_exporter_reports_the_metrics_of_the_alert_rules(borg_exporter, borg_ser
     project = repository_path.rsplit("/", 1)[-1]
     for name in set(re.findall(r"\bborg_\w+", rules.read_text())):
         assert borg_exporter.value(name, source="source", project=project) is not None, name
+
+
+def test_borg_exporter_is_healthy(borg_exporter_service):
+    """The borg-exporter should report healthy once it serves metrics, so a deploy can wait for it."""
+    assert wait_healthy(borg_exporter_service) == "healthy"

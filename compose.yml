@@ -12,9 +12,10 @@ services:
           - tararchive-borg-exporter
     entrypoint: [ python3, /etc/borg-exporter/exporter.py ]
     restart: always
-    # The image's healthcheck checks crond, which only the borgmatic service runs.
+    # Replaces the image's healthcheck, which checks crond that only the borgmatic service runs.
     healthcheck:
-      disable: true
+      test: [ CMD, wget, -q, -O, /dev/null, http://127.0.0.1:9996/metrics ]
+      start_interval: 2s
     init: true
 
   borg-server:
@@ -29,7 +30,8 @@ services:
     entrypoint: [ sh, /etc/borg-server/start.sh ]
     restart: always
     healthcheck:
-      disable: true
+      test: [ CMD, nc, -z, 127.0.0.1, '2222' ]
+      start_interval: 2s
 
   borgmatic:
     image: ghcr.io/borgmatic-collective/borgmatic:2.2.3@sha256:706e759901ffe740e374ebc5d5cc9fcb6629e63b56cc845ad88097c45e00ee1e

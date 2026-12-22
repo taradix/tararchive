@@ -1,5 +1,7 @@
 """Integration tests for the borg-server service."""
 
+from tararchive.testing.borg import wait_healthy
+
 
 def test_source_can_create_and_list_archives(borg_server, repository_path):
     """A source should create a repository, add an archive to it, and list it."""
@@ -45,3 +47,8 @@ def test_source_removes_a_lock_left_by_a_dead_server(borg_server, repository_pat
     result = borg_server.source(f"borg list --short {borg_server.url(repository_path)}", check=False)
 
     assert result.stdout.split() == ["first"], result.stderr
+
+
+def test_borg_server_is_healthy(borg_server_service):
+    """The borg-server should report healthy once sshd listens, so a deploy can wait for it."""
+    assert wait_healthy(borg_server_service) == "healthy"
