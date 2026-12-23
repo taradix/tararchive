@@ -23,7 +23,7 @@ services:
     image: ghcr.io/borgmatic-collective/borgmatic:2.2.3@sha256:706e759901ffe740e374ebc5d5cc9fcb6629e63b56cc845ad88097c45e00ee1e
     volumes:
       - ./borg-server:/etc/borg-server:ro
-      - ${AUTHORIZED_KEYS:?}:/authorized_keys:ro
+      - ${AUTHORIZED_KEYS:-/dev/null}:/authorized_keys:ro
       - borg-server-keys:/keys
       - borg-server-repositories:/repositories
     ports:
@@ -49,9 +49,9 @@ services:
       - borgmatic-borg-cache:/root/.cache/borg
       - borgmatic-state:/root/.local/state/borgmatic
     environment:
-      - BORG_PASSPHRASE=${BORG_PASSPHRASE:?}
-      - BORGMATIC_REPOSITORY_LOCAL=${BORGMATIC_REPOSITORY_LOCAL:?}
-      - BORGMATIC_REPOSITORY_OFFSITE=${BORGMATIC_REPOSITORY_OFFSITE:?}
+      - BORG_PASSPHRASE=${BORG_PASSPHRASE}
+      - BORGMATIC_REPOSITORY_LOCAL=${BORGMATIC_REPOSITORY_LOCAL:-}
+      - BORGMATIC_REPOSITORY_OFFSITE=${BORGMATIC_REPOSITORY_OFFSITE:-}
       - CRON=0 ${BORGMATIC_HOUR:-1} * * *
       - TZ=${TZ:-UTC}
     restart: always

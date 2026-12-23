@@ -1,0 +1,18 @@
+# Production overrides of compose.yml: the host's authorized keys, and the
+# passphrase and targets of its backup, which compose.yml doesn't require. The
+# server's .env enables them for every docker compose command, make deploy
+# included:
+#
+#   COMPOSE_FILE=compose.yml:compose.prod.yml
+name: tararchive
+
+services:
+  borg-server:
+    volumes:
+      - ${AUTHORIZED_KEYS:?}:/authorized_keys:ro
+
+  borgmatic:
+    environment:
+      - BORG_PASSPHRASE=${BORG_PASSPHRASE:?}
+      - BORGMATIC_REPOSITORY_LOCAL=${BORGMATIC_REPOSITORY_LOCAL:?}
+      - BORGMATIC_REPOSITORY_OFFSITE=${BORGMATIC_REPOSITORY_OFFSITE:?}
