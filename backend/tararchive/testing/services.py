@@ -1,5 +1,6 @@
 """Service fixtures."""
 
+import os
 from functools import partial
 from subprocess import run
 
@@ -77,13 +78,18 @@ def env_file(env_vars, request):
 
 @pytest.fixture(scope="session")
 def compose_server(env_file, process, request):
-    """Compose server in its own project, so it doesn't clash with a deployed tararchive."""
+    """Compose server in its own project, so it doesn't clash with a deployed tararchive.
+
+    Built from source, or for the prebuilt images tagged IMAGE_TAG.
+    """
     root = request.config.rootpath.parent
+    image_tag = os.environ.get("IMAGE_TAG")
     return partial(
         ComposeServer,
         project="tararchive-test",
         env_file=env_file,
         compose_files=[root / "compose.yml"],
+        build=not image_tag,
         pull=PullPolicy.MISSING,
         process=process,
     )

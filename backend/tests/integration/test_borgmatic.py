@@ -14,7 +14,7 @@ def borgmatic(service, *args):
     return docker.exec_(service.name).with_command("borgmatic", *args).execute()
 
 
-@pytest.fixture(scope="module", params=["local", "offsite"])
+@pytest.fixture(scope="module", params=["volume", "local", "offsite"])
 def archived_paths(request, borgmatic_service):
     """Paths in the latest archive of each repository, after a backup."""
     borgmatic(borgmatic_service, "create")
@@ -49,6 +49,27 @@ def test_borgmatic_restores_env_in_a_new_container(compose_server, archived_path
 
     assert HOST_FILES["srv/app/.env"].strip() in result.stdout.splitlines()
 
+
+
+@pytest.mark.parametrize(
+    "unset, configs",
+    [
+        ([], "local.yaml offsite.yaml"),
+        (["BORGMATIC_REPOSITORY_OFFSITE"], "local.yaml"),
+        (["BORGMATIC_REPOSITORY_LOCAL"], "offsite.yaml"),
+        (["BORGMATIC_REPOSITORY_LOCAL", "BORGMATIC_REPOSITORY_OFFSITE"], ""),
+    ],
+)
+def test_borgmatic_backs_up_to_each_target_set(compose_server, unset, configs):
+    """Each target whose repository is set should get its config, besides the volume's."""
+    command = compose_server("crond: crond").compose(docker).run("borgmatic").with_remove()
+    for name in unset:
+        command = command.with_env(name, "")
+    result = command.with_command("sh", "-c", "echo configs: $(ls /etc/borgmatic.d)").execute(
+        stdout=PIPE, stderr=STDOUT, text=True
+    )
+
+    assert f"configs: {configs}".strip() in [line.strip() for line in result.stdout.splitlines()]
 
 def test_borgmatic_retries_while_the_borg_server_restarts(borgmatic_service, borg_server_service):
     """A backup started while the borg-server is down, as during a deploy of its host, should succeed once it is back."""

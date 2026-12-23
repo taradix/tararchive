@@ -39,6 +39,9 @@ $(TARAMATIC):
 	@curl -sSfL https://github.com/taradix/taramatic/releases/download/$(TARAMATIC_VERSION)/taramatic_linux_$$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz | tar -xz -C .bin taramatic
 	@mv .bin/taramatic $@
 
+# The images of the checked-out commit, which CI tagged with its SHA.
+deploy undeploy: export IMAGE_TAG ?= $(shell git rev-parse HEAD)
+
 .PHONY: deploy
 deploy: $(TARAMATIC)
 	@$(TARAMATIC) deploy --detach --remove-orphans --wait --no-build
