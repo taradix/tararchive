@@ -51,13 +51,36 @@ jobs:
         working-directory: backend
         run: make test
 
+  images:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_TAG: ${{ github.sha }}-candidate
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Log in to ghcr
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
       - name: Push images
-        if: github.event_name == 'push'
-        uses: taradix/.github/actions/push-images@5ed121c5e156f1236979b95da5c325bda84d14cf # v4
+        run: |
+          image=$(docker compose config --format json | jq -r '.services.borgmatic.image')
+          docker buildx build --platform linux/amd64,linux/arm64 --push --tag "$image" borgmatic
 
   promote:
     if: github.event_name == 'push'
-    needs: [check, backend-test]
+    needs: [check, backend-test, images]
     permissions:
       contents: read
       packages: write
