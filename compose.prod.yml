@@ -1,11 +1,14 @@
-# Production overrides of compose.yml: the host's authorized keys, and the
-# passphrase and targets of its backup, which compose.yml doesn't require.
+# Production overrides of compose.yml: the port borg-server publishes on the
+# host, the host's authorized keys, and the passphrase and targets of its
+# backup, which compose.yml doesn't require.
 name: tararchive
 
 services:
   borg-server:
     volumes:
       - ${AUTHORIZED_KEYS:?}:/authorized_keys:ro
+    ports:
+      - '${BORG_SERVER_PORT:-2222}:2222'
 
   borgmatic:
     environment:

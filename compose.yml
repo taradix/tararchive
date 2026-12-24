@@ -26,14 +26,14 @@ services:
       - ${AUTHORIZED_KEYS:-/dev/null}:/authorized_keys:ro
       - borg-server-keys:/keys
       - borg-server-repositories:/repositories
-    ports:
-      - '${BORG_SERVER_PORT:-2222}:2222'
     entrypoint: [ sh, /etc/borg-server/start.sh ]
     restart: always
     healthcheck:
       test: [ CMD, nc, -z, 127.0.0.1, '2222' ]
       start_period: 60s
       start_interval: 2s
+    expose:
+      - '2222/tcp'
 
   borgmatic:
     image: ghcr.io/taradix/borgmatic:${IMAGE_TAG:-dev}
