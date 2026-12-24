@@ -51,8 +51,6 @@ def env_vars(authorized_keys, source_ssh, host_root):
     """Environment variables for the services."""
     return {
         "AUTHORIZED_KEYS": str(authorized_keys),
-        # A host port of its own, so the tests don't clash with a deployed borg-server.
-        "BORG_SERVER_PORT": "12222",
         "BORG_PASSPHRASE": "test",
         "BORGMATIC_SSH": str(source_ssh),
         "HOST_ROOT": str(host_root),
@@ -77,7 +75,7 @@ def env_file(env_vars, request):
 
 
 @pytest.fixture(scope="session")
-def compose_server(env_file, process, request):
+def compose_server(compose_project_name, env_file, process, request):
     """Compose server in its own project, so it doesn't clash with a deployed tararchive.
 
     Built from source, or for the prebuilt images tagged IMAGE_TAG.
@@ -86,7 +84,7 @@ def compose_server(env_file, process, request):
     image_tag = os.environ.get("IMAGE_TAG")
     return partial(
         ComposeServer,
-        project="tararchive-test",
+        project=compose_project_name,
         env_file=env_file,
         compose_files=[root / "compose.yml"],
         build=not image_tag,
