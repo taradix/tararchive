@@ -1,0 +1,14 @@
+# Production overrides of compose.yml: the host's authorized keys, and the
+# passphrase and targets of its backup, which compose.yml doesn't require.
+name: tararchive
+
+services:
+  borg-server:
+    volumes:
+      - ${AUTHORIZED_KEYS:?}:/authorized_keys:ro
+
+  borgmatic:
+    environment:
+      - BORG_PASSPHRASE=${BORG_PASSPHRASE:?}
+      - BORGMATIC_REPOSITORY_LOCAL=${BORGMATIC_REPOSITORY_LOCAL:?}
+      - BORGMATIC_REPOSITORY_OFFSITE=${BORGMATIC_REPOSITORY_OFFSITE:?}

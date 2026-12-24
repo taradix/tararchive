@@ -76,7 +76,28 @@ The first two steps don't need ``borg-server`` running yet.
 Adding a project
 ----------------
 
-Nothing changes here. The project's ``compose.prod.yml`` mounts the host's key,
+Nothing changes here. The project's ``borgmatic`` uses
+``ghcr.io/taradix/borgmatic:main``, pinned by digest, which tararchive builds
+from ``borgmatic`` and tags ``main`` once it's deployed on every host.
+The project's ``config.yaml``, mounted at ``/etc/borgmatic``, includes the
+retention and checks every backup shares, and backs up to its ``/repository``
+volume:
+
+.. code-block:: yaml
+
+   <<: !include /etc/taradix/borgmatic/defaults.yaml
+
+   repositories:
+     - path: /repository
+       label: volume
+
+The image also backs up to each target whose repository is set, in
+``BORGMATIC_REPOSITORY_LOCAL`` or ``BORGMATIC_REPOSITORY_OFFSITE``, with the
+label ``local`` or ``offsite``. Its ``borgmatic-init`` creates the volume's
+repository and a first archive, and its cron creates the targets' repositories
+before each nightly backup.
+
+The project's ``compose.prod.yml`` mounts the host's key,
 ``/srv/tararchive/borgmatic/ssh``, at ``/root/.ssh``, and its ``.env`` points
 its repositories at
 ``ssh://root@<target>:<port>/repositories/<host>/<project>``, with the address
@@ -89,8 +110,9 @@ Backing up the host
 -------------------
 
 tararchive's own ``borgmatic`` backs up its host nightly at
-``BORGMATIC_HOUR`` (01:00 by default) in ``TZ``, to the same targets as the
-host's projects. It keeps what the projects' backups can't:
+``BORGMATIC_HOUR`` (01:00 by default) in ``TZ``, with the projects' image, to
+its volume and the same targets as the host's projects. It keeps what the
+projects' backups can't:
 
 * ``/srv``, with each project's ``.env`` and other files it ignores in git, but
   not ``.bin/`` or lesjardinsdudore's ``data/``.
