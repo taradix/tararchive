@@ -78,7 +78,7 @@ Adding a project
 
 Nothing changes here. The project's ``borgmatic`` uses
 ``ghcr.io/taradix/borgmatic:main``, pinned by digest, which tararchive builds
-from ``borgmatic/image`` and tags ``main`` once it's deployed on every host.
+from ``borgmatic`` and tags ``main`` once it's deployed on every host.
 The project's ``config.yaml``, mounted at ``/etc/borgmatic``, includes the
 retention and checks every backup shares, and backs up to its ``/repository``
 volume:
