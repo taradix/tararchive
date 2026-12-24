@@ -39,7 +39,7 @@ services:
     image: ghcr.io/taradix/borgmatic:${IMAGE_TAG:-dev}
     build: borgmatic
     volumes:
-      - ./borgmatic:/etc/borgmatic:ro
+      - ./borgmatic/config.yaml:/etc/borgmatic/config.yaml:ro
       - ${BORGMATIC_SSH:-./borgmatic/ssh}:/root/.ssh:ro
       - ${HOST_ROOT:-}/srv:/host/srv:ro
       - ${HOST_ROOT:-}/home/deploy/.ssh:/host/home/deploy/.ssh:ro
