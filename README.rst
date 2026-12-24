@@ -121,6 +121,89 @@ The archive brings back the host's old key and ``known_hosts``, so remove the
 temporary key's lines afterwards. If the host was compromised, replace the old
 key's lines instead.
 
+Restore drill
+-------------
+
+Once a quarter, and after changing what a project backs up, restore one
+project from its offsite repository, taking turns between the projects. It
+proves what ``BackupMissing`` and the monthly checks don't: that the password
+manager's passphrase opens the archives, that every chunk reads back, and that
+the dumps load.
+
+Run it on the project's host, which already holds the passphrases, so the
+targets keep only ciphertext, and outside ``BORGMATIC_HOUR``. Never restore
+into the project's own database, or extract without ``--destination``: both
+overwrite production. That includes ``borgmatic restore`` of a SQLite
+database, like tarameteo's, which writes back to its file.
+
+1. Check the password manager's copy of the host's ``BORG_PASSPHRASE``. In
+   ``/srv/tararchive``, in bash, paste it when ``read`` waits, then find the
+   project's ``.env`` in the latest host archive:
+
+   .. code-block:: sh
+
+      read -rs BORG_PASSPHRASE && export BORG_PASSPHRASE
+      docker compose run --rm -e BORG_PASSPHRASE borgmatic \
+        borgmatic list --repository offsite --archive latest --find srv/<project>/.env
+      unset BORG_PASSPHRASE
+
+2. In ``/srv/<project>``, check the date of the latest offsite archive, then
+   read back every chunk of the repository, which takes longer the larger it
+   is:
+
+   .. code-block:: sh
+
+      docker compose exec borgmatic borgmatic list --repository offsite --last 1
+      docker compose exec borgmatic borgmatic check --repository offsite --only data --force
+
+3. Restore a Postgres project's databases into a throwaway server on its
+   network, with the same major version as its ``database`` service, and as
+   the ``username`` in its ``borgmatic/config.yaml``. Create each database
+   first, and any other role that owns objects, like taramid's ``taramid``:
+
+   .. code-block:: sh
+
+      docker run -d --rm --name drill-db --network <project>_default \
+        -e POSTGRES_USER=<user> -e POSTGRES_PASSWORD=drill postgres:19-alpine
+      docker exec drill-db createdb -U <user> <database>
+      docker compose exec borgmatic borgmatic restore --repository offsite --archive latest \
+        --hostname drill-db --username <user> --password drill
+
+   Then compare a query on recent rows, like a count or the latest date, with
+   the same query on the project's database:
+
+   .. code-block:: sh
+
+      docker exec drill-db psql -U <user> -d <database> -c '<query>'
+
+   For other databases, extract the dumps instead and check them by hand:
+
+   .. code-block:: sh
+
+      docker compose exec borgmatic borgmatic extract --repository offsite --archive latest \
+        --path borgmatic --destination /tmp/drill
+
+4. Extract a volume and compare its number of files with the live one's,
+   which may have changed since the backup:
+
+   .. code-block:: sh
+
+      docker compose exec borgmatic borgmatic extract --repository offsite --archive latest \
+        --path backup/<volume> --destination /tmp/drill
+      docker compose exec borgmatic sh -c \
+        'find /tmp/drill/backup/<volume> -type f | wc -l; find /backup/<volume> -type f | wc -l'
+
+5. Clean up the decrypted copies:
+
+   .. code-block:: sh
+
+      docker rm -f drill-db
+      docker compose exec borgmatic rm -rf /tmp/drill
+
+6. Open an issue here, titled "Restore drill: <project>, <date>", with how
+   long the check took, the queries' results, and anything that failed. Close
+   it once that's fixed.
+
 Monitoring
 ----------
 
