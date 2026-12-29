@@ -1,11 +1,8 @@
 """Service fixtures."""
 
-import os
-from functools import partial
 from subprocess import run
 
 import pytest
-from pytest_xdocker.compose import ComposeServer, PullPolicy
 from pytest_xdocker.docker import docker
 
 HOST_FILES = {
@@ -47,7 +44,7 @@ def authorized_keys(source_ssh, request):
 
 
 @pytest.fixture(scope="session")
-def env_vars(authorized_keys, source_ssh, host_root):
+def compose_env(authorized_keys, source_ssh, host_root):
     """Environment variables for the services."""
     return {
         "AUTHORIZED_KEYS": str(authorized_keys),
@@ -58,39 +55,6 @@ def env_vars(authorized_keys, source_ssh, host_root):
         "BORGMATIC_REPOSITORY_LOCAL": "ssh://root@borg-server:2222/repositories/source/host",
         "BORGMATIC_REPOSITORY_OFFSITE": "ssh://root@borg-server:2222/repositories/source/host-offsite",
     }
-
-
-@pytest.fixture(scope="session")
-def env_file(env_vars, request):
-    """Environment file containing `env_vars`.
-
-    Cached for troubleshooting purposes.
-    """
-    env_file = request.config.cache.makedir("tararchive") / "env"
-    with env_file.open("w") as f:
-        for k, v in env_vars.items():
-            f.write(f"{k}={v}\n")
-
-    return env_file
-
-
-@pytest.fixture(scope="session")
-def compose_server(compose_project_name, env_file, process, request):
-    """Compose server in its own project, so it doesn't clash with a deployed tararchive.
-
-    Built from source, or for the prebuilt images tagged IMAGE_TAG.
-    """
-    root = request.config.rootpath.parent
-    image_tag = os.environ.get("IMAGE_TAG")
-    return partial(
-        ComposeServer,
-        project=compose_project_name,
-        env_file=env_file,
-        compose_files=[root / "compose.yml"],
-        build=not image_tag,
-        pull=PullPolicy.MISSING,
-        process=process,
-    )
 
 
 @pytest.fixture(scope="session")
