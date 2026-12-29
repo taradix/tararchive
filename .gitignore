@@ -10,5 +10,5 @@ node_modules/
 # pytest-xprocess state
 .xprocess/
 
-# Downloaded tools, like taramatic
+# Downloaded tools, like taracompose
 .bin/
