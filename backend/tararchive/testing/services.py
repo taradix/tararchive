@@ -7,7 +7,7 @@ from pytest_xdocker.docker import docker
 
 HOST_FILES = {
     "srv/app/.env": "SECRET=1\n",
-    "srv/app/.bin/taramatic": "tool\n",
+    "srv/app/.bin/taracompose": "tool\n",
     "home/deploy/.ssh/authorized_keys": "deploy key\n",
     "etc/ssh/ssh_host_ed25519_key": "host key\n",
 }

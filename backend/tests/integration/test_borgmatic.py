@@ -30,7 +30,7 @@ def test_borgmatic_backs_up_host_file(archived_paths, path):
 
 def test_borgmatic_skips_bin(archived_paths):
     """Downloaded tools in a project's .bin/ should not be archived."""
-    assert "srv/app/.bin/taramatic" not in archived_paths
+    assert "srv/app/.bin/taracompose" not in archived_paths
 
 
 def test_borgmatic_restores_env_in_a_new_container(compose_server, archived_paths):
