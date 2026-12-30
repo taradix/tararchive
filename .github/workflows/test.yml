@@ -101,3 +101,11 @@ jobs:
 
       - name: Tag the image main
         run: docker buildx imagetools create --tag ghcr.io/taradix/borgmatic:main "ghcr.io/taradix/borgmatic:$GITHUB_SHA"
+
+  security-scan:
+    if: github.event_name == 'push'
+    needs: promote
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/security-scan.yml
