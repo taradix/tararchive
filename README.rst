@@ -31,7 +31,7 @@ In ``/srv/tararchive``:
 
 .. code-block:: sh
 
-   cp .env.example .env    # set AUTHORIZED_KEYS
+   cp .env.example .env    # set AUTHORIZED_KEYS and EXPECTED_BACKUPS
 
 A push to main deploys to morbo, nibbler and bender, one at a time. Each host has
 a GitHub environment of the same name with the ``SSH_HOST``, ``SSH_USER``,
@@ -76,7 +76,10 @@ The first two steps don't need ``borg-server`` running yet.
 Adding a project
 ----------------
 
-Nothing changes here. The project's ``borgmatic`` uses
+Add a ``<host>/<project>`` line to ``config/<target>/backups``, for both of
+the host's targets, so they alert if the project's first backup never comes.
+
+The project's ``borgmatic`` uses
 ``ghcr.io/taradix/borgmatic:main``, pinned by digest, which tararchive builds
 from ``borgmatic`` and tags ``main`` once it's deployed on every host.
 The project's ``config.yaml``, mounted at ``/etc/borgmatic``, includes the
@@ -153,9 +156,13 @@ network:
 * ``borg_last_backup_timestamp{source,project}``: the repository's last
   commit, from its ``transactions`` log.
 * ``borg_repository_size_bytes{source,project}``: the size of its data.
+* ``borg_expected_backup{source,project}``: 1 for each ``<source>/<project>``
+  line of ``EXPECTED_BACKUPS``, like ``config/<target>/backups``.
 
 It only reads the repositories' files, without their passphrases or locks, so
-new projects show up on their first backup.
+new projects show up on their first backup. ``BackupMissing`` alerts when a
+repository hasn't changed for 26h, and ``BackupNeverReceived`` when an expected
+one hasn't existed for 26h.
 
 ``prometheus`` scrapes it, with the ``cluster="tararchive"`` label, for a
 Prometheus on the same host to federate at ``http://tararchive-prometheus:9090``

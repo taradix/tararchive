@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 REPOSITORIES = Path("/repositories")
+EXPECTED_BACKUPS = Path("/expected_backups")
 PORT = 9996
 
 
@@ -12,8 +13,8 @@ def label(value):
     return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 
-def metrics(root):
-    """Return the metrics of each repository under root, as <source>/<project>."""
+def metrics(root, expected):
+    """Return the metrics of each repository under root, as <source>/<project>, and of each line of expected."""
     timestamps, sizes = [], []
     for transactions in sorted(root.glob("*/*/transactions")):
         repository = transactions.parent
@@ -26,6 +27,11 @@ def metrics(root):
             continue
         timestamps.append(f"borg_last_backup_timestamp{{{labels}}} {timestamp}")
         sizes.append(f"borg_repository_size_bytes{{{labels}}} {size}")
+    backups = []
+    for line in expected.read_text().splitlines():
+        if line.strip():
+            source, _, project = line.strip().partition("/")
+            backups.append(f'borg_expected_backup{{source="{label(source)}",project="{label(project)}"}} 1')
     return "\n".join([
         "# HELP borg_last_backup_timestamp Time of the repository's last commit, in seconds since the epoch.",
         "# TYPE borg_last_backup_timestamp gauge",
@@ -33,6 +39,9 @@ def metrics(root):
         "# HELP borg_repository_size_bytes Size of the repository's data, in bytes.",
         "# TYPE borg_repository_size_bytes gauge",
         *sizes,
+        "# HELP borg_expected_backup A repository this host expects, from config/<target>/backups.",
+        "# TYPE borg_expected_backup gauge",
+        *backups,
         "",
     ])
 
@@ -44,7 +53,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/metrics":
             self.send_error(404)
             return
-        body = metrics(REPOSITORIES).encode()
+        body = metrics(REPOSITORIES, EXPECTED_BACKUPS).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; version=0.0.4")
         self.send_header("Content-Length", str(len(body)))

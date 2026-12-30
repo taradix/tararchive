@@ -44,10 +44,19 @@ def authorized_keys(source_ssh, request):
 
 
 @pytest.fixture(scope="session")
-def compose_env(authorized_keys, source_ssh, host_root):
+def expected_backups(request):
+    """Backups the borg-exporter expects, which tests write before they scrape it."""
+    path = request.config.cache.mkdir("tararchive") / "backups"
+    path.write_text("")
+    return path
+
+
+@pytest.fixture(scope="session")
+def compose_env(authorized_keys, expected_backups, source_ssh, host_root):
     """Environment variables for the services."""
     return {
         "AUTHORIZED_KEYS": str(authorized_keys),
+        "EXPECTED_BACKUPS": str(expected_backups),
         "BORG_PASSPHRASE": "test",
         "BORGMATIC_SSH": str(source_ssh),
         "HOST_ROOT": str(host_root),

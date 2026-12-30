@@ -10,3 +10,10 @@ groups:
       severity: page
       summary: "No backup of {{ $labels.project }} from {{ $labels.source }}"
       description: "This host hasn't received a backup of {{ $labels.project }} from {{ $labels.source }} for 26h; backups run daily."
+  - alert: BackupNeverReceived
+    expr: borg_expected_backup unless on(source, project) borg_last_backup_timestamp
+    for: 26h
+    labels:
+      severity: page
+      summary: "No repository for {{ $labels.project }} from {{ $labels.source }}"
+      description: "This host expects backups of {{ $labels.project }} from {{ $labels.source }} but has none."

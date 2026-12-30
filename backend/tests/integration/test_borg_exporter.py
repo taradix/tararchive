@@ -37,12 +37,23 @@ def test_exporter_escapes_repository_names(borg_exporter, borg_server_service):
     assert borg_exporter.value("borg_last_backup_timestamp", source="source", project=name) is not None
 
 
-def test_exporter_reports_the_metrics_of_the_alert_rules(borg_exporter, borg_server, repository_path, request):
+def test_exporter_reports_each_expected_backup(borg_exporter, expected_backups):
+    """A line of the expected backups should come back as an expected backup, even without its repository."""
+    project = uuid4().hex
+    expected_backups.write_text(f"source/{project}\n")
+
+    assert borg_exporter.value("borg_expected_backup", source="source", project=project) == 1
+
+
+def test_exporter_reports_the_metrics_of_the_alert_rules(
+    borg_exporter, borg_server, expected_backups, repository_path, request
+):
     """Every metric the alert rules use should be one the exporter reports, so renaming one fails here."""
+    project = repository_path.rsplit("/", 1)[-1]
+    expected_backups.write_text(f"source/{project}\n")
     borg_server.create_archive(repository_path)
     rules = request.config.rootpath.parent / "prometheus" / "rules" / "tararchive.yml"
 
-    project = repository_path.rsplit("/", 1)[-1]
     for name in set(re.findall(r"\bborg_\w+", rules.read_text())):
         assert borg_exporter.value(name, source="source", project=project) is not None, name
 

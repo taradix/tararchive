@@ -21,3 +21,26 @@ tests:
               severity: page
               summary: No backup of taramail from bender
               description: This host hasn't received a backup of taramail from bender for 26h; backups run daily.
+
+  - name: No repository for an expected project for 26h
+    interval: 1m
+    input_series:
+      - series: 'borg_expected_backup{source="bender", project="taramail"}'
+        values: '1x1700'
+      - series: 'borg_expected_backup{source="bender", project="tarameteo"}'
+        values: '1x1700'
+      - series: 'borg_last_backup_timestamp{source="bender", project="tarameteo"}'
+        values: '0+60x1700'
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: BackupNeverReceived
+        exp_alerts: []
+      - eval_time: 27h
+        alertname: BackupNeverReceived
+        exp_alerts:
+          - exp_labels:
+              source: bender
+              project: taramail
+              severity: page
+              summary: No repository for taramail from bender
+              description: This host expects backups of taramail from bender but has none.
