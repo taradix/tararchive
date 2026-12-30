@@ -5,7 +5,7 @@ groups:
 - name: tararchive
   rules:
   - alert: BackupMissing
-    expr: time() - borg_last_backup_timestamp > 26 * 3600
+    expr: time() - max_over_time(borg_last_backup_timestamp[7d]) > 26 * 3600
     labels:
       severity: page
       summary: "No backup of {{ $labels.project }} from {{ $labels.source }}"
