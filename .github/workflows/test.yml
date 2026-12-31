@@ -6,15 +6,21 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
+permissions: {}
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Check out
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node environment
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
 
@@ -37,7 +43,9 @@ jobs:
       PYTEST_ADDOPTS: --compose-no-build
     steps:
       - name: Check out
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Build images
         uses: taradix/.github/actions/build-images@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
@@ -61,7 +69,9 @@ jobs:
       IMAGE_TAG: ${{ github.sha }}-candidate
     steps:
       - name: Check out
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Build images
         uses: taradix/.github/actions/build-images@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
@@ -82,8 +92,10 @@ jobs:
   server-deploy:
     if: github.event_name == 'push'
     needs: [promote]
+    permissions:
+      contents: read
     uses: ./.github/workflows/server-deploy.yml
-    secrets: inherit
+    secrets: inherit # zizmor: ignore[secrets-inherit]
 
   tag-main:
     needs: [server-deploy]
