@@ -8,14 +8,19 @@ on:
         description: Commit on main to deploy, the branch head when empty.
         type: string
 
+permissions: {}
+
 jobs:
   server-deploy:
     strategy:
       max-parallel: 1
       matrix:
         host: [morbo, nibbler, bender]
+    permissions:
+      contents: read
     uses: taradix/.github/.github/workflows/server-deploy.yml@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
     with:
       environment: ${{ matrix.host }}
       sha: ${{ inputs.sha }}
-    secrets: inherit
+    # The called workflow reads each host's environment's SSH secrets, which only inherit passes.
+    secrets: inherit # zizmor: ignore[secrets-inherit]
