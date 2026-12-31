@@ -14,7 +14,7 @@ jobs:
       max-parallel: 1
       matrix:
         host: [morbo, nibbler, bender]
-    uses: taradix/.github/.github/workflows/server-deploy.yml@a26a1667189d120852bee634f7808284a30cab56 # v5
+    uses: taradix/.github/.github/workflows/server-deploy.yml@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
     with:
       environment: ${{ matrix.host }}
       sha: ${{ inputs.sha }}
