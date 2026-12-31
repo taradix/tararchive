@@ -13,7 +13,7 @@ dependencies = []
 [project.optional-dependencies]
 
 test = [
-  "attrs>=26.1.0,<26.2.0",
+  "attrs>=26.2.0,<26.3.0",
   "prometheus-client>=0.23.1,<1.0.0",
   "pyhamcrest>=2.1.0,<3.0.0",
   "pytest>=9.0.0,<10.0.0",
