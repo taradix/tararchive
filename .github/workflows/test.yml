@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened]
+  schedule:
+    - cron: "40 14 * * 1"
 
 permissions: {}
 
@@ -25,7 +27,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
+        uses: taradix/.github/actions/setup-uv-env@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
         with:
           extras: check
           working-directory: backend
@@ -48,10 +50,12 @@ jobs:
           persist-credentials: false
 
       - name: Build images
-        uses: taradix/.github/actions/build-images@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
+        uses: taradix/.github/actions/build-images@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
+        with:
+          no-cache: ${{ github.event_name == 'schedule' }}
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
+        uses: taradix/.github/actions/setup-uv-env@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
         with:
           extras: test
           working-directory: backend
@@ -74,23 +78,24 @@ jobs:
           persist-credentials: false
 
       - name: Build images
-        uses: taradix/.github/actions/build-images@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
+        uses: taradix/.github/actions/build-images@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
         with:
-          output: ${{ github.event_name == 'push' && 'registry' || 'cacheonly' }}
+          no-cache: ${{ github.event_name == 'schedule' }}
+          output: ${{ github.event_name != 'pull_request' && 'registry' || 'cacheonly' }}
           platforms: linux/amd64,linux/arm64
 
   promote:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     needs: [check, backend-test, images]
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/promote-images.yml@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
+    uses: taradix/.github/.github/workflows/promote-images.yml@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
     with:
       from: ${{ github.sha }}-candidate
 
   server-deploy:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     needs: [promote]
     permissions:
       contents: read
@@ -115,7 +120,7 @@ jobs:
         run: docker buildx imagetools create --tag ghcr.io/taradix/borgmatic:main "ghcr.io/taradix/borgmatic:$GITHUB_SHA"
 
   security-scan:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     needs: promote
     permissions:
       contents: read
