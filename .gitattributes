@@ -6,7 +6,6 @@
 
 # Documents
 *.md       text diff=markdown
-*.rst      text
 *.txt      text
 
 # Git files
